@@ -1160,7 +1160,7 @@ const Sidebar = () => {
     // ── New-connection mode: show saved connections list inline in sidebar ──
     if (onNewConnectionRoute) {
         return (
-            <div className="flex h-full min-h-0 overflow-hidden bg-sidebar">
+            <div className="chrome-vibrant flex h-full min-h-0 overflow-hidden bg-sidebar">
                 <SavedConnectionsList
                     connections={connections}
                     connectedIds={connectedIds}
@@ -1177,7 +1177,7 @@ const Sidebar = () => {
     const selectedDb = activeConn ? (selectedDatabases[activeConn.id] ?? null) : null;
 
     return (
-        <div className="flex h-full min-h-0 overflow-hidden bg-sidebar">
+        <div className="chrome-vibrant flex h-full min-h-0 overflow-hidden bg-sidebar">
 
             {/* ══ PANEL 1 — Connected connections (square tabs) ══ */}
             {connectedIds.length > 0 && (

@@ -93,9 +93,6 @@
     --env-prod: #D70015;
     --env-staging: #A05E00;
     --env-local: #1E7A34;
-    /* Neutral until a connection is live. Never default to green ("safe"): a
-       safety signal that says safe with no connection is worse than no signal. */
-    --env-color: transparent;
 }
 
 /* ==========================================================================
@@ -155,7 +152,6 @@
     --env-prod: #FF6961;
     --env-staging: #FF9F0A;
     --env-local: #30DB5B;
-    --env-color: transparent;
 }
 
 @theme {
@@ -221,7 +217,6 @@
     --color-env-prod: var(--env-prod);
     --color-env-staging: var(--env-staging);
     --color-env-local: var(--env-local);
-    --color-env-color: var(--env-color);
 }
 
 @layer base {
@@ -293,12 +288,36 @@
     }
 }
 
-/* Native vibrancy (Tauri macOS/Windows): the shell sets data-vibrancy when the
-   window carries a material; html/body go transparent so it shows through
-   behind the translucent chrome. Content panes stay opaque. */
+/* ==========================================================================
+ * NATIVE VIBRANCY (Tauri macOS / Windows)
+ *
+ * lib.rs installs an NSVisualEffectView (.Sidebar material) BEHIND the webview,
+ * and the shell sets data-vibrancy on <html>. html/body then go transparent so
+ * the material shows through.
+ *
+ * This only works because tauri.conf.json now sets `macOSPrivateApi: true` —
+ * Tauri v2 refuses `transparent: true` on macOS without it, and silently falls
+ * back to an OPAQUE WHITE window. That is what made every un-painted region
+ * (the 2px env bar, the 8px sidebar resize handle) read as a white gap.
+ *
+ * The material does its own blurring at the OS level, so the chrome just needs
+ * to be semi-transparent — no backdrop-filter, which would blur the (empty)
+ * page behind it rather than the native layer.
+ *
+ * Everything not marked .chrome-vibrant stays opaque. Data panes must never be
+ * translucent: text over a moving desktop is unreadable.
+ * ========================================================================== */
 html[data-vibrancy="true"],
 html[data-vibrancy="true"] body {
     background-color: transparent;
+}
+
+/* 88%, not 60%: enough for the material to add depth and a hint of the desktop
+   behind, but not so much that the chrome visibly changes colour depending on
+   which window happens to be behind the app. Chrome that shifts hue with the
+   wallpaper is a liability in a tool you read data in all day. */
+html[data-vibrancy="true"] .chrome-vibrant {
+    background-color: color-mix(in srgb, var(--sidebar) 88%, transparent);
 }
 
 /* Prevent Radix portals from rendering outside the Tauri window */

@@ -1,7 +1,7 @@
-// ── Ambient Safety System (DESIGN.md §1, §7) ──────────────────────────────────
+// ── Ambient Safety System (DESIGN.md §7) ──────────────────────────────────────
 //
-// The active connection's environment drives a persistent 2px window top border
-// plus env badges/CTAs, so the user can never lose track of WHERE they are:
+// The active connection's environment drives the env badges and CTAs, so the
+// user can never lose track of WHERE they are:
 //   prod     → red    (highest stakes)
 //   staging  → amber  (modifying caution)
 //   local    → green  (safe to experiment)
@@ -50,12 +50,4 @@ export function resolveEnv(group?: string): EnvKind | null {
 
 export function envMeta(kind: EnvKind): EnvMeta {
     return ENV_MAP[kind];
-}
-
-/**
- * The CSS value to apply to `--env-color` for a given env, or `transparent`
- * when there is no active env (no connection / unknown group).
- */
-export function envColorValue(kind: EnvKind | null): string {
-    return kind ? ENV_MAP[kind].colorVar : "transparent";
 }

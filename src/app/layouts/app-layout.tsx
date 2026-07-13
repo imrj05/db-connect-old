@@ -15,13 +15,12 @@ import { useAppStore } from "@/stores/useAppStore";
 import { useBootSplash } from "@/app/hooks/use-boot-splash";
 import { useMonitoringSync } from "@/app/hooks/use-monitoring-sync";
 import { useLicenseCheck } from "@/app/hooks/use-license";
-import { useEnvColor, useWindowVibrancy } from "@/app/hooks/use-env-color";
+import { useWindowVibrancy } from "@/app/hooks/use-window-vibrancy";
 import { useUiScaling } from "@/app/hooks/use-ui-scaling";
 import { useUpdateCheck } from "@/app/hooks/use-update-check";
 import { useSidebarResize } from "@/app/hooks/use-sidebar-resize";
 import { useAppShortcuts } from "@/app/hooks/use-app-shortcuts";
 import { useTabShortcuts } from "@/app/hooks/use-tab-shortcuts";
-import { useActiveConnection } from "@/app/hooks/use-active-connection";
 
 const UpdateDialog = lazy(() =>
     import("@/features/updates/update-dialog").then((m) => ({ default: m.UpdateDialog })),
@@ -57,7 +56,6 @@ export function AppLayout() {
     useMonitoringSync();
     useLicenseCheck();
     useWindowVibrancy();
-    useEnvColor(useActiveConnection());
     useUiScaling(!isLoading);
 
     const { updateInfo, showUpdateDialog, dismissUpdate } = useUpdateCheck();
@@ -93,13 +91,9 @@ export function AppLayout() {
                 below is opaque. Without vibrancy the body's opaque
                 bg-background is the fallback. */}
             <div id="app-wrapper" className="h-full flex flex-col text-foreground overflow-hidden font-sans">
-                {/* Ambient Safety top border — always 2px, coloured by the active
-                    connection's environment via --env-color. Reads neutral when
-                    no env is active (DESIGN.md §1, §7). */}
-                <div
-                    aria-hidden="true"
-                    className="h-0.5 w-full shrink-0 bg-[var(--env-color)] transition-colors duration-300"
-                />
+                {/* The 2px ambient-safety top border was removed by request. The
+                    environment signal now rests entirely on the PROD/STG/LCL badge
+                    in the title bar — see DESIGN.md §7. */}
                 <TitleBar />
                 <main className="relative z-0 flex flex-1 overflow-hidden">
                     {/* Sidebar — collapses smoothly, and lives outside <Outlet/> so
@@ -121,7 +115,11 @@ export function AppLayout() {
                             role="separator"
                             aria-orientation="vertical"
                             aria-label="Resize sidebar"
-                            className="relative z-10 h-full w-2 shrink-0 cursor-col-resize before:absolute before:inset-y-0 before:left-1/2 before:w-px before:-translate-x-1/2 before:bg-border before:transition-colors hover:before:bg-primary/35"
+                            // bg-background is load-bearing, not decoration: this strip is
+                            // 8px wide and used to have no background at all, so on a
+                            // transparent window it was a hole straight through to the
+                            // desktop (and, while transparency was broken, to white).
+                            className="relative z-10 h-full w-2 shrink-0 cursor-col-resize bg-background before:absolute before:inset-y-0 before:left-1/2 before:w-px before:-translate-x-1/2 before:bg-border before:transition-colors hover:before:bg-primary/35"
                         />
                     )}
                     <div className="flex h-full min-w-0 flex-1 overflow-hidden bg-background">

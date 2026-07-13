@@ -180,7 +180,7 @@ const TitleBar = () => {
         <header
             onMouseDown={handleTitleBarMouseDown}
             onDoubleClick={handleTitleBarDoubleClick}
-            className="relative z-40 flex h-11 shrink-0 cursor-default items-center justify-between border-b border-border bg-sidebar select-none"
+            className="chrome-vibrant relative z-40 flex h-11 shrink-0 cursor-default items-center justify-between border-b border-border bg-sidebar select-none"
         >
             {/* ── Left: back arrow + DB logo + name + connection string ── */}
             <div

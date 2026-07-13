@@ -10,7 +10,9 @@ The design language is **macOS-native**, and literally so: the palette is the re
 **Variance:** 3/10 (Predictably Structured). Consistent grid alignment across all panels and controls.
 **Motion:** 2/10 (Static Restrained). State transitions are instant or near-instant. No animation for its own sake.
 
-**The Ambient Safety System:** A 2px top border and environment-specific badges signal which database the user is connected to at all times. Red means Production. Amber means Staging. Green means Local. This signal runs through the interface — env badges, CTA buttons, and confirmation dialogs all adopt the active environment's color when the stakes are real.
+**The Ambient Safety System:** Environment-specific badges signal which database the user is connected to at all times. Red means Production. Amber means Staging. Green means Local. The signal runs through env badges, CTA buttons, and confirmation dialogs, which all adopt the active environment's color when the stakes are real.
+
+> **Removed by request:** the persistent 2px window top border that used to carry this signal. The environment cue now rests entirely on the title-bar badge. This is a deliberate weakening of the peripheral prod warning — the badge is a chip, not something in the corner of your eye while you type `DELETE`. If prod accidents ever happen, restoring the border is the first thing to reach for.
 
 ---
 
@@ -222,7 +224,7 @@ Surfaces step in lightness as they stack upward, using the standard shadcn ladde
 
 ## 7. Env Safety System
 
-The two-pixel top border of the window and environment badges (in the title bar) always reflect the active connection's environment:
+The environment badge in the title bar reflects the active connection's environment:
 
 | Environment | Color | Light / Dark | Token |
 |-------------|-------|--------------|-------|
@@ -232,7 +234,7 @@ The two-pixel top border of the window and environment badges (in the title bar)
 
 All three clear WCAG AA as text on every surface (§2), and are never colour-alone — each is paired with a PROD / STG / LCL badge.
 
-The `--env-color` CSS variable resolves to the active environment's color and is applied to the top border, the env badge, and CTA buttons when a prod/staging connection is active. It defaults to `transparent` — never green — when no connection is live: a safety signal that says "safe" with no connection is worse than no signal.
+The `--env-prod` / `--env-staging` / `--env-local` tokens drive the env badge and CTA buttons when a prod/staging connection is active. There is no `--env-color` runtime variable any more — it existed only to colour the removed top border.
 
 ---
 
