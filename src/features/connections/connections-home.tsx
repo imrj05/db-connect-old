@@ -11,7 +11,7 @@ import {
 import { cn } from "@/lib/utils";
 import { DB_LOGO, DB_COLOR } from "@/components/shared/db-ui";
 import { GROUP_PRESETS } from "@/features/connections/lib/groups";
-import { ConnectionConfig } from "@/types";
+import { DatabaseType, ConnectionConfig } from "@/types";
 
 function buildConnectionUrl(conn: ConnectionConfig): string {
 	if (conn.uri) {
@@ -30,17 +30,7 @@ function buildConnectionUrl(conn: ConnectionConfig): string {
 }
 
 function getEngineLabel(type: string): string {
-	return type === "postgresql"
-		? "PostgreSQL"
-		: type === "mysql"
-			? "MySQL"
-			: type === "sqlite"
-				? "SQLite"
-				: type === "mongodb"
-					? "MongoDB"
-					: type === "redis"
-						? "Redis"
-						: type;
+	return type === "postgresql" ? "PostgreSQL" : type === "mysql" ? "MySQL" : type;
 }
 
 export function ConnectionsHome({
@@ -124,7 +114,7 @@ export function ConnectionsHome({
 									className="flex items-center gap-3 rounded-md border border-border bg-card px-3 py-3"
 								>
 									<div className="flex size-9 items-center justify-center rounded-md border border-border bg-popover">
-										<Logo className={cn("text-lg", DB_COLOR[type])} />
+										<Logo className={cn("text-lg", DB_COLOR[type as DatabaseType])} />
 									</div>
 									<div className="min-w-0">
 										<p className="text-sm font-semibold text-foreground">

@@ -334,10 +334,10 @@ export function ERDiagramView({
 	const connectionId = activeFunction?.connectionId ?? "";
 	const database = connectionId ? (selectedDatabases[connectionId] ?? "") : "";
 	const connection = connections.find((c) => c.id === connectionId);
-	const engine = (connection?.type as "postgresql" | "mysql" | "sqlite") ?? "postgresql";
+	const engine = (connection?.type as "postgresql" | "mysql") ?? "postgresql";
 	// Normalize engine names
-	const normalizedEngine: "postgres" | "mysql" | "sqlite" =
-		engine === "postgresql" ? "postgres" : engine as "postgres" | "mysql" | "sqlite";
+	const normalizedEngine: "postgres" | "mysql" =
+		engine === "postgresql" ? "postgres" : "mysql";
 	const currentTableKey = currentTableName ? tableKey(currentTableName, currentSchema) : undefined;
 
 	// ── State ──────────────────────────────────────────────────────────────────
@@ -636,7 +636,7 @@ export function ERDiagramView({
 			const db = database;
 			const timeout = appSettings.queryTimeoutSecs || 30;
 
-			if (result.useTransaction && (normalizedEngine === "postgres" || normalizedEngine === "sqlite")) {
+			if (result.useTransaction && normalizedEngine === "postgres") {
 				// Transactional: BEGIN → statements → COMMIT
 				const allSql = ["BEGIN;", ...result.statements.map((s) => s.sql), "COMMIT;"].join("\n");
 				await tauriApi.executeQuery(connId, allSql, timeout, db);

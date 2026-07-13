@@ -27,71 +27,6 @@ fn encode_uri_component(s: &str) -> String {
 /// If `include_password` is false the password component is omitted entirely.
 pub fn connection_to_uri(conn: &ConnectionConfig, include_password: bool) -> String {
     match conn.db_type {
-        DatabaseType::Mongodb => {
-            // MongoDB connections already store a full URI
-            if let Some(uri) = &conn.uri {
-                if !include_password {
-                    // Strip password from URI if present
-                    if let Ok(parsed) = url::Url::parse(uri) {
-                        let mut u = parsed.clone();
-                        let _ = u.set_password(None);
-                        return u.to_string();
-                    }
-                }
-                return uri.clone();
-            }
-            // Fallback: build from fields
-            let host = conn.host.as_deref().unwrap_or("localhost");
-            let port = conn.port.unwrap_or(27017);
-            let db = conn.database.as_deref().unwrap_or("");
-            if let (Some(user), Some(pass)) = (&conn.user, &conn.password) {
-                if include_password {
-                    format!(
-                        "mongodb://{}:{}@{}:{}/{}",
-                        encode_uri_component(user),
-                        encode_uri_component(pass),
-                        host,
-                        port,
-                        db
-                    )
-                } else {
-                    format!(
-                        "mongodb://{}@{}:{}/{}",
-                        encode_uri_component(user),
-                        host,
-                        port,
-                        db
-                    )
-                }
-            } else {
-                format!("mongodb://{}:{}/{}", host, port, db)
-            }
-        }
-        DatabaseType::Redis => {
-            let host = conn.host.as_deref().unwrap_or("localhost");
-            let port = conn.port.unwrap_or(6379);
-            let scheme = if conn.ssl.unwrap_or(false) {
-                "rediss"
-            } else {
-                "redis"
-            };
-            match (&conn.password, include_password) {
-                (Some(pw), true) if !pw.is_empty() => {
-                    format!(
-                        "{}://:{}@{}:{}",
-                        scheme,
-                        encode_uri_component(pw),
-                        host,
-                        port
-                    )
-                }
-                _ => format!("{}://{}:{}", scheme, host, port),
-            }
-        }
-        DatabaseType::Sqlite => {
-            let path = conn.database.as_deref().unwrap_or("");
-            format!("sqlite:///{}", path)
-        }
         DatabaseType::Postgresql => {
             let host = conn.host.as_deref().unwrap_or("localhost");
             let port = conn.port.unwrap_or(5432);
@@ -162,9 +97,6 @@ pub fn parse_uri(uri: &str) -> Result<ConnectionConfig> {
     let db_type = match scheme.as_str() {
         "postgresql" | "postgres" => DatabaseType::Postgresql,
         "mysql" => DatabaseType::Mysql,
-        "sqlite" => DatabaseType::Sqlite,
-        "mongodb" | "mongodb+srv" => DatabaseType::Mongodb,
-        "redis" | "rediss" => DatabaseType::Redis,
         other => return Err(anyhow!("Unrecognised URI scheme: {other}")),
     };
 
@@ -192,14 +124,11 @@ pub fn parse_uri(uri: &str) -> Result<ConnectionConfig> {
         .query_pairs()
         .any(|(k, v)| (k == "sslmode" && v != "disable") || (k == "ssl-mode" && v != "DISABLED"));
 
-    let name = match db_type {
-        DatabaseType::Sqlite => database.as_deref().unwrap_or("sqlite").to_string(),
-        _ => format!(
-            "{} ({})",
-            database.as_deref().unwrap_or("import"),
-            host.as_deref().unwrap_or("localhost")
-        ),
-    };
+    let name = format!(
+        "{} ({})",
+        database.as_deref().unwrap_or("import"),
+        host.as_deref().unwrap_or("localhost")
+    );
 
     let prefix = name
         .to_lowercase()
@@ -209,14 +138,10 @@ pub fn parse_uri(uri: &str) -> Result<ConnectionConfig> {
         .trim_matches('_')
         .to_string();
 
-    // For MongoDB store the raw URI too
-    let uri_field = match db_type {
-        DatabaseType::Mongodb => Some(uri.to_string()),
-        _ => None,
-    };
+    let uri_field: Option<String> = None;
 
     let ssl_val = if ssl { Some(true) } else { None };
-    let scheme_ssl = matches!(scheme.as_str(), "rediss");
+    let scheme_ssl = false;
 
     Ok(ConnectionConfig {
         id: Uuid::new_v4().to_string(),
@@ -436,9 +361,6 @@ pub fn import_dbeaver(
         let db_type = match provider {
             "postgresql" | "postgres-jdbc" => DatabaseType::Postgresql,
             "mysql" => DatabaseType::Mysql,
-            "sqlite" => DatabaseType::Sqlite,
-            "mongodb" => DatabaseType::Mongodb,
-            "redis" => DatabaseType::Redis,
             other => {
                 result
                     .errors
@@ -577,64 +499,7 @@ mod tests {
         assert!(uri.contains("admin@"));
     }
 
-    #[test]
-    fn test_sqlite_uri() {
-        let conn = ConnectionConfig {
-            id: "s".into(),
-            name: "SQLite".into(),
-            prefix: "sqlite".into(),
-            db_type: DatabaseType::Sqlite,
-            host: None,
-            port: None,
-            user: None,
-            password: None,
-            database: Some("/home/user/db.sqlite".into()),
-            schema: None,
-            ssl: None,
-            uri: None,
-            group: None,
-            ssh_enabled: None,
-            ssh_host: None,
-            ssh_port: None,
-            ssh_user: None,
-            ssh_password: None,
-            ssh_key_path: None,
-            ssh_key_passphrase: None,
-        };
-        assert_eq!(
-            connection_to_uri(&conn, false),
-            "sqlite:////home/user/db.sqlite"
-        );
-    }
 
-    #[test]
-    fn test_redis_uri_with_ssl() {
-        let conn = ConnectionConfig {
-            id: "r".into(),
-            name: "Redis".into(),
-            prefix: "redis".into(),
-            db_type: DatabaseType::Redis,
-            host: Some("cache.example.com".into()),
-            port: Some(6380),
-            user: None,
-            password: Some("secret".into()),
-            database: None,
-            schema: None,
-            ssl: Some(true),
-            uri: None,
-            group: None,
-            ssh_enabled: None,
-            ssh_host: None,
-            ssh_port: None,
-            ssh_user: None,
-            ssh_password: None,
-            ssh_key_path: None,
-            ssh_key_passphrase: None,
-        };
-        let uri = connection_to_uri(&conn, true);
-        assert!(uri.starts_with("rediss://"));
-        assert!(uri.contains("secret"));
-    }
 
     #[test]
     fn test_parse_pg_uri_roundtrip() {
@@ -659,12 +524,6 @@ mod tests {
         assert_eq!(parsed.database.as_deref(), Some("myapp"));
     }
 
-    #[test]
-    fn test_parse_mongodb_srv_uri() {
-        let parsed = parse_uri("mongodb+srv://user:pw@cluster.mongodb.net/mydb").unwrap();
-        assert!(matches!(parsed.db_type, DatabaseType::Mongodb));
-        assert!(parsed.uri.is_some());
-    }
 
     #[test]
     fn test_encrypt_decrypt_roundtrip() {

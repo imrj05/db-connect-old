@@ -456,7 +456,7 @@ export function SqlEditorView({
 								});
 								onSqlChange(formatted);
 							} catch {
-								// If sql-formatter can't parse (e.g. Redis/Mongo commands), fall back silently
+								// If sql-formatter can't parse the statement, fall back silently
 							}
 						}}
 						onSaveOpen={() => setSaveOpen(true)}

@@ -12,7 +12,6 @@ export function isExplainResult(columns: string[]): boolean {
 	if (lower.includes("query plan")) return true;
 	// MySQL/MariaDB EXPLAIN: id, select_type, table, type, ...
 	if (lower.includes("select_type") && lower.includes("table")) return true;
-	// SQLite EXPLAIN QUERY PLAN: id, parent, notused, detail
 	if (lower.includes("detail") && lower.includes("parent")) return true;
 	return false;
 }
@@ -144,62 +143,6 @@ function MySQLExplainTable({
 	);
 }
 
-/** ── SQLite EXPLAIN QUERY PLAN renderer ─────────────────────────────── */
-function SQLiteExplainTable({
-	columns,
-	rows,
-}: {
-	columns: string[];
-	rows: Record<string, unknown>[];
-}) {
-	const detailCol = columns.find((c) => c.toLowerCase() === "detail") ?? columns[columns.length - 1];
-
-	return (
-		<div className="p-4 font-mono text-[11px] space-y-1">
-			{rows.map((row, i) => {
-				const detail = String(row[detailCol] ?? "");
-				const isScan = /SCAN TABLE/i.test(detail);
-				const isSearch = /SEARCH TABLE/i.test(detail);
-				const isIndex = /USING INDEX/i.test(detail);
-
-				return (
-					<div
-						key={i}
-						className={cn(
-							"flex items-start gap-2 px-3 py-1.5 rounded-md",
-							isScan && !isIndex && "bg-warning/8 border border-warning/20",
-							isSearch && "bg-success/8 border border-success/20",
-						)}
-					>
-						<span className="text-muted-foreground shrink-0 tabular-nums w-4">
-							{i + 1}
-						</span>
-						<span
-							className={cn(
-								"flex-1",
-								isScan && !isIndex && "text-warning",
-								isIndex && "text-success/90",
-							)}
-						>
-							{detail}
-						</span>
-						{isScan && !isIndex && (
-                            <span className="shrink-0 rounded-sm border border-warning/30 bg-warning/10 px-1 py-px text-[9px] font-bold text-warning leading-none">
-								FULL SCAN
-							</span>
-						)}
-						{isIndex && (
-                            <span className="shrink-0 rounded-sm border border-success/30 bg-success/10 px-1 py-px text-[9px] font-bold text-success leading-none">
-								INDEX
-							</span>
-						)}
-					</div>
-				);
-			})}
-		</div>
-	);
-}
-
 /** ── Main ExplainPlanView component ─────────────────────────────────── */
 export function ExplainPlanView({
 	columns,
@@ -212,7 +155,6 @@ export function ExplainPlanView({
 		const lower = columns.map((c) => c.toLowerCase());
 		if (lower.includes("query plan")) return "pg-text";
 		if (lower.includes("select_type")) return "mysql";
-		if (lower.includes("detail") && lower.includes("parent")) return "sqlite";
 		return "generic";
 	}, [columns]);
 
@@ -225,10 +167,6 @@ export function ExplainPlanView({
 				const type = Object.entries(r).find(([k]) => k.toLowerCase() === "type")?.[1];
 				return String(type ?? "").toUpperCase() === "ALL";
 			}).length;
-		}
-		if (planType === "sqlite") {
-			const detailCol = columns.find((c) => c.toLowerCase() === "detail") ?? columns[columns.length - 1];
-			return rows.filter((r) => /SCAN TABLE/i.test(String(r[detailCol] ?? "")) && !/USING INDEX/i.test(String(r[detailCol] ?? ""))).length;
 		}
 		return 0;
 	}, [planType, rows, columns]);
@@ -257,7 +195,6 @@ export function ExplainPlanView({
 			<div className="flex-1 overflow-auto scrollbar-thin">
 				{planType === "pg-text" && <PgTextPlan rows={rows} />}
 				{planType === "mysql" && <MySQLExplainTable columns={columns} rows={rows} />}
-				{planType === "sqlite" && <SQLiteExplainTable columns={columns} rows={rows} />}
 				{planType === "generic" && (
 					<div className="p-4 font-mono text-[11px] text-muted-foreground">
 						{rows.map((r, i) => (

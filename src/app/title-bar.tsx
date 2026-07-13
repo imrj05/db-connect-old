@@ -63,7 +63,7 @@ function handleTitleBarDoubleClick(e: React.MouseEvent<HTMLElement>) {
 // Build a short display URL from a connection config
 function buildDisplayUrl(conn: ConnectionConfig): string {
     if (conn.uri) {
-        // Strip password from mongo/redis URI
+        // Strip password from the URI
         try {
             const u = new URL(conn.uri);
             return `${u.protocol}//${u.username ? u.username + "@" : ""}${u.host}`;
@@ -74,9 +74,6 @@ function buildDisplayUrl(conn: ConnectionConfig): string {
     const proto = conn.type === "postgresql" ? "postgres" : conn.type;
     const host = conn.host ?? "localhost";
     const port = conn.port ? `:${conn.port}` : "";
-    if (conn.type === "redis") {
-        return `redis://${host}${port}`;
-    }
     const user = conn.user ? `${conn.user}@` : "";
     const db = conn.database ? `/${conn.database}` : "";
     return `${proto}://${user}${host}${port}${db}`;

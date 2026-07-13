@@ -9,7 +9,6 @@ import type {
 import type { GenerateResult } from "./types";
 import { generatePostgres } from "./postgres";
 import { generateMysql } from "./mysql";
-import { generateSqlite } from "./sqlite";
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -30,7 +29,7 @@ function draftTableKey(name: string, schema?: string): string {
 
 export function graphToDraft(
 	graph: SchemaGraph,
-	engine: "postgres" | "mysql" | "sqlite",
+	engine: "postgres" | "mysql",
 ): SchemaDraft {
 	const tableIdMap = new Map<string, string>();
 	const tables: DraftTable[] = graph.tables.map((t) => {
@@ -277,7 +276,7 @@ export function diffDraft(
 	for (const c of changes) { if (c.type === "renameColumn") ordered.push(c); }
 	// 9. Alter columns
 	for (const c of changes) { if (c.type === "alterColumn") ordered.push(c); }
-	// 10. Rebuild tables (SQLite only)
+	// 10. Rebuild tables
 	for (const c of changes) { if (c.type === "rebuildTable") ordered.push(c); }
 	// 11. Create indexes
 	for (const c of changes) { if (c.type === "createIndex") ordered.push(c); }
@@ -291,17 +290,13 @@ export function diffDraft(
 
 export function generateDdl(
 	ordered: SchemaChange[],
-	engine: "postgres" | "mysql" | "sqlite",
+	engine: "postgres" | "mysql",
 ): GenerateResult {
 	switch (engine) {
 		case "postgres":
 			return generatePostgres(ordered);
 		case "mysql":
 			return generateMysql(ordered);
-		case "sqlite":
-			return generateSqlite(ordered);
-		default:
-			return { statements: [], hasDestructive: false, engine, useTransaction: true };
 	}
 }
 

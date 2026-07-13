@@ -1,4 +1,4 @@
-export type DatabaseType = 'postgresql' | 'mysql' | 'sqlite' | 'mongodb' | 'redis';
+export type DatabaseType = 'postgresql' | 'mysql';
 
 export interface ConnectionConfig {
   id: string;
@@ -12,7 +12,7 @@ export interface ConnectionConfig {
   database?: string;
   schema?: string;
   ssl?: boolean;
-  uri?: string; // For MongoDB or connection strings
+  uri?: string; // Full connection string, in place of host/port fields
   group?: string; // Optional group label e.g. "dev", "staging", "prod"
   // SSH tunnel
   sshEnabled?: boolean;
@@ -285,17 +285,6 @@ export interface CellColorRule {
 
 // ---------- Aggregation footer metrics ----------
 export type AggMetric = "sum" | "avg" | "min" | "max" | "count" | null;
-
-// ---------- NoSQL types (unchanged) ----------
-
-export interface RedisKey {
-  key: string;
-  type: 'string' | 'list' | 'set' | 'zset' | 'hash' | 'none';
-}
-
-export interface MongoCollection {
-  name: string;
-}
 
 // ---------- Import / Export ----------
 

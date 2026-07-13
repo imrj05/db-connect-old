@@ -77,8 +77,8 @@ const BUILT_IN_SNIPPETS: BuiltInSnippet[] = [
 	},
 	// ── Inspect ─────────────────────────────────────────────────
 	{
-		id: "show-tables", label: "List tables", description: "Show all tables (PG/MySQL/SQLite)", category: "Inspect", builtIn: true,
-		sql: `-- PostgreSQL\nSELECT table_name FROM information_schema.tables\nWHERE table_schema = 'public';\n-- MySQL: SHOW TABLES;\n-- SQLite: SELECT name FROM sqlite_master WHERE type='table';`,
+		id: "show-tables", label: "List tables", description: "Show all tables (PG/MySQL)", category: "Inspect", builtIn: true,
+		sql: `-- PostgreSQL\nSELECT table_name FROM information_schema.tables\nWHERE table_schema = 'public';\n-- MySQL: SHOW TABLES;`,
 	},
 	{
 		id: "show-columns", label: "List columns", description: "Show columns of a table", category: "Inspect", builtIn: true,

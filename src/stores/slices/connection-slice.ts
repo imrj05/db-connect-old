@@ -203,7 +203,7 @@ export const createConnectionSlice: StateCreator<AppState, [], [], ConnectionSli
       try {
         userDbs = await tauriApi.getUserDatabases(connectionId);
       } catch {
-        // Some drivers (SQLite, Redis) may not support listing databases
+        // A driver may not support listing databases
       }
 
       // Auto-select: prefer configured DB, then first available

@@ -1,7 +1,6 @@
 use crate::db::mysql::MySqlDriver;
 use crate::db::postgres::PostgresDriver;
 use crate::db::registry::REGISTRY;
-use crate::db::sqlite::SqliteDriver;
 use crate::db::DatabaseDriver;
 use crate::license;
 use crate::sql_import;
@@ -15,8 +14,6 @@ use std::time::Duration;
 use tauri_plugin_updater::UpdaterExt;
 use tokio::time::timeout as tokio_timeout;
 
-use crate::db::mongodb::MongoDriver;
-use crate::db::redis_driver::RedisDriver;
 
 // System databases/schemas to always exclude
 const DEFAULT_QUERY_TIMEOUT_SECS: u64 = 30;
@@ -122,32 +119,10 @@ fn route_config_through_ssh_tunnel(
     config.host = Some("127.0.0.1".to_string());
     config.port = Some(local_port);
 
-    if let Some(uri) = config.uri.as_deref().filter(|uri| !uri.is_empty()) {
-        match config.db_type {
-            DatabaseType::Mongodb => {
-                let mut parsed =
-                    url::Url::parse(uri).map_err(|e| format!("Invalid MongoDB URI: {e}"))?;
-
-                if parsed.scheme() == "mongodb+srv" {
-                    return Err(
-                        "MongoDB SRV URIs cannot be routed through an SSH tunnel. Use a standard mongodb:// URI with the resolved host and port.".to_string(),
-                    );
-                }
-
-                parsed
-                    .set_host(Some("127.0.0.1"))
-                    .map_err(|_| "Could not rewrite MongoDB URI host for SSH tunnel".to_string())?;
-                parsed
-                    .set_port(Some(local_port))
-                    .map_err(|_| "Could not rewrite MongoDB URI port for SSH tunnel".to_string())?;
-                config.uri = Some(parsed.to_string());
-            }
-            _ => {
-                // SQL/Redis drivers prefer URI over host/port. Once the SSH
-                // tunnel is open, force them through the local forwarded port.
-                config.uri = None;
-            }
-        }
+    if config.uri.as_deref().is_some_and(|uri| !uri.is_empty()) {
+        // The SQL drivers prefer URI over host/port. Once the SSH tunnel is
+        // open, force them through the local forwarded port instead.
+        config.uri = None;
     }
 
     Ok(())
@@ -187,25 +162,12 @@ fn default_database_port(db_type: &DatabaseType) -> u16 {
     match db_type {
         DatabaseType::Postgresql => 5432,
         DatabaseType::Mysql => 3306,
-        DatabaseType::Mongodb => 27017,
-        DatabaseType::Redis => 6379,
-        DatabaseType::Sqlite => 0,
     }
 }
 
 fn resolve_ssh_tunnel_target(config: &ConnectionConfig) -> Result<(String, u16), String> {
-    if matches!(config.db_type, DatabaseType::Sqlite) {
-        return Err("SSH tunnels are not supported for SQLite file connections".to_string());
-    }
-
     if let Some(uri) = config.uri.as_deref().filter(|uri| !uri.is_empty()) {
         let parsed = url::Url::parse(uri).map_err(|e| format!("Invalid database URI: {e}"))?;
-
-        if matches!(config.db_type, DatabaseType::Mongodb) && parsed.scheme() == "mongodb+srv" {
-            return Err(
-                "MongoDB SRV URIs cannot be routed through an SSH tunnel. Use a standard mongodb:// URI with the resolved host and port.".to_string(),
-            );
-        }
 
         let host = parsed
             .host_str()
@@ -279,9 +241,6 @@ pub async fn connect_database(mut config: ConnectionConfig) -> Result<(), String
     let driver: Arc<dyn DatabaseDriver> = match config.db_type {
         DatabaseType::Postgresql => Arc::new(PostgresDriver::new()),
         DatabaseType::Mysql => Arc::new(MySqlDriver::new()),
-        DatabaseType::Sqlite => Arc::new(SqliteDriver::new()),
-        DatabaseType::Mongodb => Arc::new(MongoDriver::new()),
-        DatabaseType::Redis => Arc::new(RedisDriver::new()),
     };
 
     if let Err(e) = driver.connect(&config).await {
@@ -620,7 +579,7 @@ pub async fn get_schema_graph(
         .ok_or_else(|| "Connection config not found".to_string())?;
 
     let resolved_schema = match config.db_type {
-        DatabaseType::Postgresql | DatabaseType::Sqlite => {
+        DatabaseType::Postgresql => {
             schema.clone().or_else(|| Some(database.clone()))
         }
         _ => schema.clone(),
@@ -705,25 +664,24 @@ pub async fn dump_database(
         .get(&id)
         .ok_or_else(|| "Not connected".to_string())?;
 
-    let config = REGISTRY
+    // Kept as an existence guard — both remaining engines support dumping, so
+    // the config is no longer branched on.
+    let _config = REGISTRY
         .configs
         .get(&id)
         .ok_or_else(|| "Connection config not found".to_string())?;
 
-    match config.db_type {
-        DatabaseType::Postgresql | DatabaseType::Mysql | DatabaseType::Sqlite => driver
-            .dump_database(
-                &database,
-                schema.as_deref(),
-                include_data,
-                include_indexes,
-                include_foreign_keys,
-                create_database,
-            )
-            .await
-            .map_err(|e| e.to_string()),
-        _ => Err("Dump not supported for this database type".to_string()),
-    }
+    driver
+        .dump_database(
+            &database,
+            schema.as_deref(),
+            include_data,
+            include_indexes,
+            include_foreign_keys,
+            create_database,
+        )
+        .await
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -1158,52 +1116,14 @@ mod tests {
     }
 
     #[test]
-    fn ssh_tunnel_rewrites_mongodb_uri_to_forwarded_port() {
-        let mut config = base_config(DatabaseType::Mongodb);
-        config.uri = Some("mongodb://user:pass@db.internal:27017/app?authSource=admin".to_string());
-
-        route_config_through_ssh_tunnel(&mut config, 45123).unwrap();
-
-        assert_eq!(config.host.as_deref(), Some("127.0.0.1"));
-        assert_eq!(config.port, Some(45123));
-        assert_eq!(
-            config.uri.as_deref(),
-            Some("mongodb://user:pass@127.0.0.1:45123/app?authSource=admin")
-        );
-    }
-
-    #[test]
-    fn ssh_tunnel_target_uses_mongodb_uri_host_and_port() {
-        let mut config = base_config(DatabaseType::Mongodb);
-        config.host = None;
-        config.port = None;
-        config.uri = Some("mongodb://user:pass@mongo.internal:27018/app".to_string());
-
-        let (host, port) = resolve_ssh_tunnel_target(&config).unwrap();
-
-        assert_eq!(host, "mongo.internal");
-        assert_eq!(port, 27018);
-    }
-
-    #[test]
-    fn ssh_tunnel_target_rejects_mongodb_srv_uri() {
-        let mut config = base_config(DatabaseType::Mongodb);
-        config.uri = Some("mongodb+srv://user:pass@cluster.example.com/app".to_string());
-
-        let err = resolve_ssh_tunnel_target(&config).unwrap_err();
-
-        assert!(err.contains("MongoDB SRV URIs cannot be routed"));
-    }
-
-    #[test]
     fn ssh_tunnel_target_uses_database_type_default_port() {
-        let mut config = base_config(DatabaseType::Redis);
+        let mut config = base_config(DatabaseType::Mysql);
         config.port = None;
 
         let (host, port) = resolve_ssh_tunnel_target(&config).unwrap();
 
         assert_eq!(host, "db.internal");
-        assert_eq!(port, 6379);
+        assert_eq!(port, 3306);
     }
 }
 

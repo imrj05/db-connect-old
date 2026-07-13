@@ -5,9 +5,6 @@ use serde::{Deserialize, Serialize};
 pub enum DatabaseType {
     Postgresql,
     Mysql,
-    Sqlite,
-    Mongodb,
-    Redis,
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone)]

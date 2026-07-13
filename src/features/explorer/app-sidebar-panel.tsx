@@ -188,16 +188,12 @@ function DatabaseNode({
     const [dropLoading, setDropLoading] = useState(false);
     const [dropConfirmInput, setDropConfirmInput] = useState("");
     // Build a fully-qualified identifier for DDL: schema-prefix for Postgres,
-    // database-prefix for MySQL, bare quoted name for SQLite.
+    // database-prefix for MySQL.
     const qualifiedTable = (name: string, schema?: string, db?: string) => {
-        if (connection.type === "postgresql") {
-            return schema ? `"${schema}"."${name}"` : `"${name}"`;
-        }
         if (connection.type === "mysql") {
             return db ? `\`${db}\`.\`${name}\`` : `\`${name}\``;
         }
-        // sqlite — no schema/db qualifier needed
-        return `"${name}"`;
+        return schema ? `"${schema}"."${name}"` : `"${name}"`;
     };
     const handleTableAction = async (action: "rename" | "truncate" | "drop", tableName: string, schema?: string) => {
         if (action === "rename") { setRenameTarget(tableName); setRenameTargetSchema(schema); setRenameValue(tableName); return; }
@@ -210,9 +206,7 @@ function DatabaseNode({
         try {
             const targetDb = selectedDb ?? connection.database;
             const qualified = qualifiedTable(truncateTarget, truncateTargetSchema, targetDb);
-            const sql = connection.type === "sqlite"
-                ? `DELETE FROM ${qualified}`
-                : `TRUNCATE TABLE ${qualified}`;
+            const sql = `TRUNCATE TABLE ${qualified}`;
             const res = await tauriApi.executeQuery(connection.id, sql, undefined, targetDb);
             if (res.error) toast.error(`Truncate failed: ${res.error}`);
             else {
@@ -252,10 +246,6 @@ function DatabaseNode({
         } catch (e) { toast.error(`Drop failed: ${e}`); }
         finally { setDropLoading(false); }
     };
-    const isRelationalDb =
-        connection.type === "mysql" ||
-        connection.type === "postgresql" ||
-        connection.type === "sqlite";
     const executeDump = async (opts: DumpOptions) => {
         setDumpDbLoading(true);
         const activeDb = selectedDb ?? connection.database ?? "";
@@ -436,7 +426,7 @@ function DatabaseNode({
                             </TooltipContent>
                         </Tooltip>
                     )}
-                    {isRelationalDb && (
+                    {(
                         <Tooltip>
                             <TooltipTrigger asChild>
                                 <button
@@ -627,16 +617,8 @@ function SavedConnectionsList({
                             const group = GROUP_PRESETS.find((g) => g.id === conn.group);
                             const DbLogo = DB_LOGO[conn.type] ?? DB_LOGO.postgresql;
                             const logoColor = DB_COLOR[conn.type] ?? "text-muted-foreground";
-                            const hostDisplay =
-                                conn.type === "sqlite"
-                                    ? (conn.database ?? "local.sqlite")
-                                    : conn.type === "mongodb"
-                                        ? (conn.host
-                                            ? `${conn.host}:${conn.port ?? 27017}`
-                                            : "localhost:27017")
-                                        : conn.type === "redis"
-                                            ? `${conn.host ?? "localhost"}:${conn.port ?? 6379}`
-                                            : `${conn.host ?? "localhost"}:${conn.port ?? 5432}`;
+                            const defaultPort = conn.type === "mysql" ? 3306 : 5432;
+                            const hostDisplay = `${conn.host ?? "localhost"}:${conn.port ?? defaultPort}`;
                             return (
                                 <button
                                     key={conn.id}
@@ -764,9 +746,7 @@ function DatabaseSection({
         try {
             const targetDb = db ?? conn.database;
             const qualified = qualifiedTable(truncateTarget, truncateTargetSchema, targetDb);
-            const sql = conn.type === "sqlite"
-                ? `DELETE FROM ${qualified}`
-                : `TRUNCATE TABLE ${qualified}`;
+            const sql = `TRUNCATE TABLE ${qualified}`;
             const res = await tauriApi.executeQuery(conn.id, sql, undefined, targetDb);
             if (res.error) toast.error(`Truncate failed: ${res.error}`);
             else {
@@ -869,7 +849,7 @@ function DatabaseSection({
                         <XCircle size={11} className="shrink-0 text-muted-foreground/60" />
                         Close
                     </ContextMenuItem>
-                    {onDumpDatabase && ["postgresql", "mysql", "mariadb", "sqlite"].includes(conn.type) && (
+                    {onDumpDatabase && ["postgresql", "mysql", "mariadb"].includes(conn.type) && (
                         <>
                             <ContextMenuSeparator />
                             <ContextMenuItem onSelect={onDumpDatabase}>
@@ -1577,12 +1557,6 @@ const Sidebar = () => {
                             </DialogTitle>
                             <DialogDescription>
                                 Create a new database on <span className="font-semibold text-foreground/80">{activeConn.name}</span>.
-                                {activeConn.type === "sqlite" && (
-                                    <span className="mt-1 block text-[11px]">A new <code>.db</code> file will be created in the same folder as the current database.</span>
-                                )}
-                                {activeConn.type === "mongodb" && (
-                                    <span className="mt-1 block text-[11px]">MongoDB will create the database with an <code>_init</code> collection to persist it.</span>
-                                )}
                             </DialogDescription>
                         </DialogHeader>
                         <div className="space-y-3">
@@ -1591,7 +1565,7 @@ const Sidebar = () => {
                                 <Input
                                     autoFocus
                                     value={createDbName}
-                                    placeholder={activeConn.type === "sqlite" ? "my_database" : "new_database"}
+                                    placeholder="new_database"
                                     className="h-8 text-[12px] font-mono"
                                     onChange={(e) => setCreateDbName(e.target.value)}
                                     onKeyDown={(e) => {
@@ -1602,10 +1576,6 @@ const Sidebar = () => {
                             <pre className="rounded-md bg-muted px-3 py-2 text-[11px] font-mono text-muted-foreground whitespace-pre-wrap break-all">
                                 {activeConn.type === "mysql"
                                     ? `CREATE DATABASE \`${createDbName || "<name>"}\``
-                                    : activeConn.type === "sqlite"
-                                    ? `// Creates ${createDbName || "<name>"}.db`
-                                    : activeConn.type === "mongodb"
-                                    ? `db.createCollection("_init") // on ${createDbName || "<name>"}`
                                     : `CREATE DATABASE "${createDbName || "<name>"}"`}
                             </pre>
                         </div>

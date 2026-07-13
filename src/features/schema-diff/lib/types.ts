@@ -42,7 +42,7 @@ export interface DraftForeignKey {
 export interface SchemaDraft {
 	tables: DraftTable[];
 	foreignKeys: DraftForeignKey[];
-	engine: "postgres" | "mysql" | "sqlite";
+	engine: "postgres" | "mysql";
 }
 
 // ── Change union ─────────────────────────────────────────────────────────────
@@ -72,8 +72,8 @@ export interface DdlStatement {
 export interface GenerateResult {
 	statements: DdlStatement[];
 	hasDestructive: boolean;
-	engine: "postgres" | "mysql" | "sqlite";
-	useTransaction: boolean; // true for PG + SQLite, false for MySQL (DDL auto-commits)
+	engine: "postgres" | "mysql";
+	useTransaction: boolean; // true for PG, false for MySQL (DDL auto-commits)
 }
 
 // ── Change categorization for the save dialog ────────────────────────────────

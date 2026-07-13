@@ -355,7 +355,13 @@ impl AppStorage {
         let mut result = Vec::with_capacity(rows.len());
         for row in rows {
             let db_type_str: String = row.get("db_type");
-            let db_type = db_type_from_str(&db_type_str)?;
+            let Ok(db_type) = db_type_from_str(&db_type_str) else {
+                // Saved under an engine this build no longer supports (sqlite,
+                // mongodb, redis). Skip the row rather than failing the whole
+                // batch — the user's Postgres/MySQL connections must still load.
+                eprintln!("[storage] skipping saved connection with unsupported db type: {db_type_str}");
+                continue;
+            };
 
             let encrypted_pw: Option<String> = row.get("encrypted_password");
             let password = match encrypted_pw {
@@ -620,9 +626,6 @@ fn db_type_to_str(dt: &DatabaseType) -> &'static str {
     match dt {
         DatabaseType::Postgresql => "postgresql",
         DatabaseType::Mysql => "mysql",
-        DatabaseType::Sqlite => "sqlite",
-        DatabaseType::Mongodb => "mongodb",
-        DatabaseType::Redis => "redis",
     }
 }
 
@@ -630,9 +633,6 @@ fn db_type_from_str(s: &str) -> Result<DatabaseType> {
     match s {
         "postgresql" => Ok(DatabaseType::Postgresql),
         "mysql" => Ok(DatabaseType::Mysql),
-        "sqlite" => Ok(DatabaseType::Sqlite),
-        "mongodb" => Ok(DatabaseType::Mongodb),
-        "redis" => Ok(DatabaseType::Redis),
         other => Err(anyhow::anyhow!("Unknown db type: {}", other)),
     }
 }

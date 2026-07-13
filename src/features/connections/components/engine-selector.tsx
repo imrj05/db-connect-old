@@ -4,9 +4,6 @@ import { DB_LOGO as DB_LOGOS, DB_COLOR } from "@/components/shared/db-ui";
 const DATABASE_ENGINES = [
 	{ id: "postgresql", label: "PostgreSQL", description: "Advanced open source RDBMS" },
 	{ id: "mysql",      label: "MySQL",      description: "Most popular open source DB" },
-	{ id: "sqlite",     label: "SQLite",     description: "Lightweight embedded database" },
-	{ id: "mongodb",    label: "MongoDB",    description: "Flexible document database" },
-	{ id: "redis",      label: "Redis",      description: "In-memory data structure store" },
 ] as const;
 
 export { DATABASE_ENGINES };

@@ -87,7 +87,7 @@ export function DumpDatabaseDialog({
     const [includeData, setIncludeData] = useState(true);
     const [includeIndexes, setIncludeIndexes] = useState(true);
     const [includeForeignKeys, setIncludeForeignKeys] = useState(true);
-    const [createDatabase, setCreateDatabase] = useState(dbType !== "sqlite");
+    const [createDatabase, setCreateDatabase] = useState(true);
     const [schema, setSchema] = useState("public");
 
     // Reset state whenever the dialog opens
@@ -96,7 +96,7 @@ export function DumpDatabaseDialog({
             setIncludeData(true);
             setIncludeIndexes(true);
             setIncludeForeignKeys(true);
-            setCreateDatabase(dbType !== "sqlite");
+            setCreateDatabase(true);
             setSchema("public");
         }
     }, [open, dbType]);
@@ -173,24 +173,18 @@ export function DumpDatabaseDialog({
                                 onChange={setIncludeForeignKeys}
                                 disabled={loading}
                                 label="Include foreign key constraints"
-                                description={
-                                    dbType === "sqlite"
-                                        ? "FK relationships emitted as comments (SQLite limitation)"
-                                        : "Emit ALTER TABLE … ADD CONSTRAINT statements"
-                                }
+                                description="Emit ALTER TABLE … ADD CONSTRAINT statements"
                             />
                             <OptionRow
                                 id="dump-create-db"
                                 checked={createDatabase}
                                 onChange={setCreateDatabase}
-                                disabled={loading || dbType === "sqlite"}
+                                disabled={loading}
                                 label="Create database if not exists"
                                 description={
-                                    dbType === "sqlite"
-                                        ? "Not applicable for SQLite"
-                                        : dbType === "postgresql"
-                                          ? "Adds a \\connect directive and superuser note"
-                                          : "Emits CREATE DATABASE IF NOT EXISTS"
+                                    dbType === "postgresql"
+                                        ? "Adds a \\connect directive and superuser note"
+                                        : "Emits CREATE DATABASE IF NOT EXISTS"
                                 }
                             />
                         </div>

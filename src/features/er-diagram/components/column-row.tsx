@@ -31,18 +31,12 @@ const MYSQL_TYPES = [
 	"json", "blob", "longblob", "mediumblob",
 ];
 
-const SQLITE_TYPES = [
-	"integer", "real", "text", "blob", "numeric",
-];
-
 export function getTypeOptions(engine: string): string[] {
 	switch (engine) {
 		case "postgres":
 			return DATA_TYPES;
 		case "mysql":
 			return MYSQL_TYPES;
-		case "sqlite":
-			return SQLITE_TYPES;
 		default:
 			return DATA_TYPES;
 	}

@@ -290,7 +290,6 @@ const FunctionOutput = () => {
 		//   - Postgres: schema is a namespace (e.g. "public") INSIDE a database →
 		//     must NOT be passed as the DB arg, or the backend will try to
 		//     switch to a database that doesn't exist.
-		//   - SQLite: no schema/db concept.
 		if (conn?.type === "mysql") {
 			return activeFunction.schema ?? conn?.database ?? "default";
 		}

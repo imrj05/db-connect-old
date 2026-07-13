@@ -291,8 +291,6 @@ export function TableGridView({
         appSettings.rowDensity === "comfortable" ? "h-11" : "h-8";
     const dbType =
         connections.find((c) => c.id === fn.connectionId)?.type ?? "postgresql";
-    const isRelationalDb =
-        dbType === "postgresql" || dbType === "mysql" || dbType === "sqlite";
     const qi = (n: string) => (dbType === "mysql" ? `\`${n}\`` : `"${n}"`);
     const fkLookup = useMemo(() => {
         if (!schemaGraph || !fn.tableName) return new Map<string, ForeignKeyRelation>();
@@ -552,7 +550,7 @@ export function TableGridView({
     useEffect(() => {
         setSchemaGraph(null);
         setSchemaGraphError(null);
-        if (viewMode === "er" && isRelationalDb) {
+        if (viewMode === "er") {
             loadSchemaGraph(true);
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1147,7 +1145,6 @@ export function TableGridView({
     }, [fn.tableName, loadStructure, pendingEdits.length, structure]);
     const loadSchemaGraph = useCallback(
         async (force = false): Promise<SchemaGraph | null> => {
-            if (!isRelationalDb) return null;
             if (schemaGraph && !force) return schemaGraph;
             setSchemaGraphLoading(true);
             setSchemaGraphError(null);
@@ -1167,7 +1164,7 @@ export function TableGridView({
                 setSchemaGraphLoading(false);
             }
         },
-        [database, fn.connectionId, isRelationalDb, schemaGraph],
+        [database, fn.connectionId, schemaGraph],
     );
     const handleDiagramTableSelect = useCallback(
         async (tableName: string, schema?: string) => {
@@ -1199,10 +1196,10 @@ export function TableGridView({
     }, [queryResult]);
 
     useEffect(() => {
-        if (viewMode === "er" && !schemaGraph && isRelationalDb) {
+        if (viewMode === "er" && !schemaGraph) {
             loadSchemaGraph();
         }
-    }, [isRelationalDb, loadSchemaGraph, schemaGraph, viewMode]);
+    }, [loadSchemaGraph, schemaGraph, viewMode]);
     useEffect(() => {
         const handler = (e: KeyboardEvent) => {
             if (
@@ -1616,9 +1613,6 @@ export function TableGridView({
             "DECIMAL",
             "JSON",
         ],
-        sqlite: ["TEXT", "INTEGER", "REAL", "BLOB", "NUMERIC"],
-        mongodb: [],
-        redis: [],
     };
     function buildCreateIndexSql(
         tableName: string,
@@ -3444,11 +3438,7 @@ export function TableGridView({
             {/* Footer toolbar */}
             <div className="h-11 bg-card/92 border-t border-border flex items-center justify-between px-3.5 shrink-0 gap-4 backdrop-blur-sm">
                 <div className="flex items-stretch gap-0 h-full">
-                    {(
-                        isRelationalDb
-                            ? (["data", "form", "structure", "er"] as const)
-                            : (["data", "form", "structure"] as const)
-                    ).map((mode) => (
+                    {(["data", "form", "structure", "er"] as const).map((mode) => (
                         <button
                             key={mode}
                             onClick={() => handleViewMode(mode)}

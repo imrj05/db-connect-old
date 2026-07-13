@@ -122,17 +122,6 @@ const COL_TYPES: Record<DatabaseType, string[]> = {
         "BINARY", "VARBINARY(255)", "TINYBLOB", "BLOB", "MEDIUMBLOB", "LONGBLOB",
         "ENUM", "SET",
     ],
-    sqlite: [
-        "TEXT", "VARCHAR(255)", "CHAR(1)",
-        "INTEGER",
-        "REAL",
-        "BLOB",
-        "NUMERIC", "BOOLEAN",
-        "DATE", "DATETIME",
-        "JSON",
-    ],
-    mongodb: [],
-    redis: [],
 };
 function qi(n: string, dbType: string, dbPrefix?: string): string {
     const quoted = dbType === "mysql" ? `\`${n}\`` : `"${n}"`;
@@ -174,7 +163,7 @@ export function AddTableDialog({
     selectedDb?: string;
     onAddTable: (sql: string) => Promise<void>;
 }) {
-    const dtType = connectionType === "postgresql" ? "TIMESTAMPTZ" : connectionType === "sqlite" ? "TEXT" : "DATETIME";
+    const dtType = connectionType === "postgresql" ? "TIMESTAMPTZ" : "DATETIME";
     const idType = connectionType === "mysql" ? "INT" : "INTEGER";
     const defaultCols = (): ColDef[] => [
         { id: "c0", name: "id", type: idType, nullable: false, isPrimary: true, defaultValue: "AUTO_INCREMENT" in {} ? "" : "", comment: "Primary key" },

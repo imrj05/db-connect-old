@@ -20,7 +20,7 @@ type SaveDialogProps = {
 	categorized: CategorizedChanges;
 	ddlStatements: DdlStatement[];
 	isRunning: boolean;
-	engine: "postgres" | "mysql" | "sqlite";
+	engine: "postgres" | "mysql";
 };
 
 export function ERDiagramSaveDialog({
@@ -106,7 +106,7 @@ export function ERDiagramSaveDialog({
 										<span> This may result in data loss.</span>
 									)}
 									{categorized.alters.some((a) => a.change.type === "rebuildTable") && (
-										<span> SQLite table rebuilds preserve data but drop and recreate the table.</span>
+										<span> Table rebuilds preserve data but drop and recreate the table.</span>
 									)}
 								</p>
 							</div>

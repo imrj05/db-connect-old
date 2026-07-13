@@ -91,8 +91,8 @@ function StepWelcome() {
                     Welcome to DB Connect
                 </h1>
                 <p className="text-sm text-muted-foreground max-w-xs leading-relaxed">
-                    A fast, minimal database client for PostgreSQL, MySQL, SQLite,
-                    MongoDB and Redis — built for developers.
+                    A fast, minimal database client for PostgreSQL and MySQL —
+                    built for developers.
                 </p>
             </div>
 

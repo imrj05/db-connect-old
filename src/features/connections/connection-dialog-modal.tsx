@@ -90,23 +90,14 @@ const ENGINE_DEFAULTS: Record<string, Partial<ConnectionConfig>> = {
         database: "postgres",
     },
     mysql: { host: "localhost", port: 3306, user: "root", database: "mysql" },
-    sqlite: { database: "local.sqlite" },
-    mongodb: { uri: "mongodb://localhost:27017" },
-    redis: { host: "localhost", port: 6379 },
 };
 const QUICK_PRESETS = [
     { label: "Local PG", engine: "postgresql" as const, name: "Local PostgreSQL", host: "localhost", port: 5432, user: "postgres", database: "postgres" },
     { label: "Local MySQL", engine: "mysql" as const, name: "Local MySQL", host: "localhost", port: 3306, user: "root", database: "mysql" },
-    { label: "SQLite", engine: "sqlite" as const, name: "Local SQLite", database: "local.sqlite" },
-    { label: "MongoDB", engine: "mongodb" as const, name: "Local MongoDB", uri: "mongodb://localhost:27017" },
-    { label: "Redis", engine: "redis" as const, name: "Local Redis", host: "localhost", port: 6379 },
 ];
 const ENGINE_LABELS: Record<string, string> = {
     postgresql: "PostgreSQL",
     mysql: "MySQL",
-    sqlite: "SQLite",
-    mongodb: "MongoDB",
-    redis: "Redis",
 };
 const DEFAULT_DIALOG_TAB = "quick-connect";
 const tabTriggerBaseClass =
@@ -133,11 +124,7 @@ function ConnectionUrlPreview({
     formData: Partial<ConnectionConfig>;
 }) {
     const url = (() => {
-        const { type, host, port, user, database, uri } = formData;
-        if (type === "mongodb") return uri || "mongodb://localhost:27017";
-        if (type === "sqlite") return `sqlite://${database || "local.sqlite"}`;
-        if (type === "redis")
-            return `redis://${host || "localhost"}:${port || 6379}/0`;
+        const { type, host, port, user, database } = formData;
         const scheme = type === "mysql" ? "mysql" : "postgres";
         return `${scheme}://${user || "user"}:****@${host || "localhost"}:${port || 5432}/${database || "db"}`;
     })();
@@ -609,7 +596,7 @@ const ConnectionDialog = ({ onClose, initialData, mode = "modal" }: ConnectionDi
 
                                             <CollapsibleContent>
                                                 <div className="flex flex-col gap-3 border-t border-border px-4 py-3">
-                                                    {formData.type !== "sqlite" && (
+                                                    {(
                                                         // Outer element is a <div role="button">, NOT a <button>.
                                                         // The <Switch> renders a <button> internally, and nesting
                                                         // <button> inside <button> is invalid HTML — the browser
@@ -658,9 +645,7 @@ const ConnectionDialog = ({ onClose, initialData, mode = "modal" }: ConnectionDi
                                                         </div>
                                                     )}
 
-                                                    {formData.type !== "sqlite" && (
-                                                        <SshTunnelSection formData={formData} onPatch={patch} />
-                                                    )}
+                                                    <SshTunnelSection formData={formData} onPatch={patch} />
 
                                                     <div className="flex items-start gap-3 rounded-md border border-border bg-popover px-3 py-2.5">
                                                         <ShieldAlert size={14} className="mt-0.5 shrink-0 text-foreground/42" />
@@ -788,7 +773,7 @@ const ConnectionDialog = ({ onClose, initialData, mode = "modal" }: ConnectionDi
                                                     className="h-9 flex-1 border-border bg-popover font-mono text-[11px]"
                                                     onPaste={(e) => {
                                                         const pasted = e.clipboardData.getData("text").trim();
-                                                        if (/^(postgresql|postgres|mysql|sqlite|mongodb|redis):/.test(pasted)) {
+                                                        if (/^(postgresql|postgres|mysql):/.test(pasted)) {
                                                             e.preventDefault();
                                                             handleParseUri(pasted);
                                                         }
@@ -812,7 +797,7 @@ const ConnectionDialog = ({ onClose, initialData, mode = "modal" }: ConnectionDi
                                                 </Button>
                                             </div>
                                             <FieldDescription className="text-xs">
-                                                Supported schemes: PostgreSQL, MySQL, SQLite, MongoDB, and Redis.
+                                                Supported schemes: PostgreSQL and MySQL.
                                             </FieldDescription>
                                         </Field>
                                     </FieldGroup>
@@ -848,11 +833,7 @@ const ConnectionDialog = ({ onClose, initialData, mode = "modal" }: ConnectionDi
                                                             {preset.name}
                                                         </p>
                                                         <p className="truncate text-[11px] text-muted-foreground">
-                                                            {preset.engine === "mongodb"
-                                                                ? preset.uri
-                                                                : preset.engine === "sqlite"
-                                                                    ? preset.database
-                                                            : `${preset.host}:${preset.port}`}
+                                                            {`${preset.host}:${preset.port}`}
                                                         </p>
                                                     </div>
                                                     <ArrowRight className="size-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />

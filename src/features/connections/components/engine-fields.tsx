@@ -28,137 +28,90 @@ export function EngineFields({
 				transition={{ duration: 0.15 }}
 				className="flex flex-col gap-3"
 			>
-				{formData.type === "mongodb" ? (
+				<div className="flex flex-col gap-3">
+					{/* Host + Port */}
+					<div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_108px]">
+						<div>
+							<ControlLabel>{isSshTunnelEnabled ? "Database Host from SSH Server" : "Host"}</ControlLabel>
+							<Input
+								value={formData.host || ""}
+								onChange={(e) => onPatch({ host: e.target.value })}
+								placeholder={isSshTunnelEnabled ? "127.0.0.1 or private-db.internal" : "localhost"}
+								className="h-9 border-border bg-popover font-mono text-xs"
+								name="db-host"
+								autoComplete="off"
+							/>
+							{isSshTunnelEnabled && (
+								<p className="mt-1 text-[10px] leading-snug text-muted-foreground/58">
+									This host must be reachable from the SSH server, not from your laptop.
+								</p>
+							)}
+						</div>
+						<div>
+							<ControlLabel>Port</ControlLabel>
+							<Input
+								type="number"
+								value={formData.port || ""}
+								onChange={(e) => onPatch({ port: parseInt(e.target.value) || 0 })}
+								placeholder="5432"
+								className="h-9 border-border bg-popover font-mono text-xs"
+								name="db-port"
+								autoComplete="off"
+							/>
+						</div>
+					</div>
+
+					{/* User + Password */}
+					<div className="grid gap-3 md:grid-cols-2">
+						<div>
+							<ControlLabel>Username</ControlLabel>
+							<Input
+								value={formData.user || ""}
+								onChange={(e) => onPatch({ user: e.target.value })}
+								placeholder="database_user"
+								className="h-9 border-border bg-popover font-mono text-xs"
+								name="db-username"
+								autoComplete="username"
+							/>
+						</div>
+						<div>
+							<ControlLabel>Password</ControlLabel>
+							<div className="relative">
+								<Input
+									type={showPassword ? "text" : "password"}
+									value={formData.password || ""}
+									onChange={(e) => onPatch({ password: e.target.value })}
+									placeholder="••••••••"
+									className="h-9 border-border bg-popover pr-8 font-mono text-xs"
+									name="db-password"
+									autoComplete="current-password"
+								/>
+								<Button
+									type="button"
+									variant="ghost"
+									size="icon-xs"
+									onClick={onTogglePassword}
+									className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-sm text-muted-foreground hover:text-foreground/80"
+								>
+									{showPassword ? <EyeOff size={13} /> : <Eye size={13} />}
+								</Button>
+							</div>
+						</div>
+					</div>
+
+					{/* Default database */}
 					<div>
-						<ControlLabel>
-							Connection URI
-						</ControlLabel>
+						<ControlLabel>Database Name</ControlLabel>
 						<Input
-							value={formData.uri || ""}
-							onChange={(e) => onPatch({ uri: e.target.value })}
-							placeholder="mongodb+srv://user:pass@cluster0.example.net/db"
+							value={formData.database || ""}
+							onChange={(e) => onPatch({ database: e.target.value })}
+							placeholder="e.g. postgres"
 							className="h-9 border-border bg-popover font-mono text-xs"
-							name="db-uri"
+							name="db-database"
 							autoComplete="off"
 						/>
 					</div>
-				) : formData.type === "sqlite" ? (
-					<div>
-						<ControlLabel>
-							Database File Path
-						</ControlLabel>
-						<div className="flex gap-2">
-							<Input
-								value={formData.database || ""}
-								onChange={(e) => onPatch({ database: e.target.value })}
-								placeholder="/path/to/database.sqlite"
-								className="h-9 flex-1 border-border bg-popover font-mono text-xs"
-								name="db-file"
-								autoComplete="off"
-							/>
-							<Button
-								type="button"
-								variant="outline"
-								size="sm"
-								className="h-9 shrink-0 px-3 text-[10px] font-bold uppercase"
-								onClick={async () => {
-									try {
-										const { open } = await import("@tauri-apps/plugin-dialog");
-										const path = await open({ multiple: false, directory: false });
-										if (typeof path === "string") onPatch({ database: path });
-									} catch {}
-								}}
-							>
-								Browse
-							</Button>
-						</div>
-					</div>
-				) : (
-					<div className="flex flex-col gap-3">
-						{/* Host + Port */}
-						<div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_108px]">
-							<div>
-								<ControlLabel>{isSshTunnelEnabled ? "Database Host from SSH Server" : "Host"}</ControlLabel>
-								<Input
-									value={formData.host || ""}
-									onChange={(e) => onPatch({ host: e.target.value })}
-									placeholder={isSshTunnelEnabled ? "127.0.0.1 or private-db.internal" : "localhost"}
-									className="h-9 border-border bg-popover font-mono text-xs"
-									name="db-host"
-									autoComplete="off"
-								/>
-								{isSshTunnelEnabled && (
-									<p className="mt-1 text-[10px] leading-snug text-muted-foreground/58">
-										This host must be reachable from the SSH server, not from your laptop.
-									</p>
-								)}
-							</div>
-							<div>
-								<ControlLabel>Port</ControlLabel>
-								<Input
-									type="number"
-									value={formData.port || ""}
-									onChange={(e) => onPatch({ port: parseInt(e.target.value) || 0 })}
-									placeholder="5432"
-									className="h-9 border-border bg-popover font-mono text-xs"
-									name="db-port"
-									autoComplete="off"
-								/>
-							</div>
-						</div>
-
-						{/* User + Password */}
-						<div className="grid gap-3 md:grid-cols-2">
-							<div>
-								<ControlLabel>{formData.type === "redis" ? "Username (optional)" : "Username"}</ControlLabel>
-								<Input
-									value={formData.user || ""}
-									onChange={(e) => onPatch({ user: e.target.value })}
-									placeholder={formData.type === "redis" ? "default" : "database_user"}
-									className="h-9 border-border bg-popover font-mono text-xs"
-									name="db-username"
-									autoComplete="username"
-								/>
-							</div>
-							<div>
-								<ControlLabel>{formData.type === "redis" ? "Password (optional)" : "Password"}</ControlLabel>
-								<div className="relative">
-									<Input
-										type={showPassword ? "text" : "password"}
-										value={formData.password || ""}
-										onChange={(e) => onPatch({ password: e.target.value })}
-										placeholder="••••••••"
-										className="h-9 border-border bg-popover pr-8 font-mono text-xs"
-										name="db-password"
-										autoComplete="current-password"
-									/>
-									<Button
-										type="button"
-										variant="ghost"
-										size="icon-xs"
-										onClick={onTogglePassword}
-									className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-sm text-muted-foreground hover:text-foreground/80"
-								>
-										{showPassword ? <EyeOff size={13} /> : <Eye size={13} />}
-									</Button>
-								</div>
-							</div>
-						</div>
-
-						{/* Default database */}
-						<div>
-							<ControlLabel>{formData.type === "redis" ? "DB Index" : "Database Name"}</ControlLabel>
-							<Input
-								value={formData.database || ""}
-								onChange={(e) => onPatch({ database: e.target.value })}
-								placeholder={formData.type === "redis" ? "0" : "e.g. postgres"}
-								className="h-9 border-border bg-popover font-mono text-xs"
-								name="db-database"
-								autoComplete="off"
-							/>
-						</div>
-					</div>
-				)}
+				</div>
 			</motion.div>
 		</AnimatePresence>
 	);
