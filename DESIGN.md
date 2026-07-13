@@ -80,6 +80,14 @@ Row selection is `bg-primary/15` plus an **inset** 2px leading bar. It must stay
 inset: a real `border-l-2` on only the selected row shifts every cell 2px right
 as the user arrows down the grid.
 
+**The grid always fills its pane.** A ResizeObserver measures the viewport, and:
+- horizontal slack is handed to the **last column**, never a filler column — every
+  other column keeps the exact width the user dragged it to;
+- vertical slack becomes inert **filler rows** that continue the stripe parity, so
+  the grid doesn't stop dead at the last record.
+
+Both fall to zero when the data overflows the pane, at which point it just scrolls.
+
 ### 2.4 Environmental Safety Accents
 
 The only saturated colors in the system. Apple's **accessible** red/amber/green, held to AA as text because they carry the safety signal.

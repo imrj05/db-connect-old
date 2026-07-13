@@ -1,6 +1,7 @@
 import React, {
     useCallback,
     useEffect,
+    useLayoutEffect,
     useMemo,
     useRef,
     useState,
@@ -1856,6 +1857,57 @@ export function TableGridView({
         getCoreRowModel: getCoreRowModel(),
         getSortedRowModel: getSortedRowModel(),
     });
+
+    // ── Grid fills its pane ──────────────────────────────────────────────────
+    // Both the horizontal stretch and the filler rows need the pane's real size,
+    // so measure it rather than guess.
+    const gridViewportRef = useRef<HTMLDivElement>(null);
+    const [viewport, setViewport] = useState({ width: 0, height: 0 });
+    useLayoutEffect(() => {
+        const el = gridViewportRef.current;
+        if (!el) return;
+        const ro = new ResizeObserver(([entry]) => {
+            const { width, height } = entry.contentRect;
+            setViewport({ width, height });
+        });
+        ro.observe(el);
+        return () => ro.disconnect();
+    }, []);
+
+    const ROW_NUM_COL_W = 44;   // the sticky "#" gutter (w-11) — not a table column
+    const HEADER_H = 32;        // h-8
+    const AGG_FOOTER_H = 28;    // h-7
+    const rowHeightPx =
+        appSettings.rowDensity === "compact" ? 24 :
+        appSettings.rowDensity === "comfortable" ? 44 : 32;
+
+    const visibleLeafCols = table.getVisibleLeafColumns();
+    const lastLeafColId = visibleLeafCols[visibleLeafCols.length - 1]?.id;
+
+    // Horizontal slack goes to the LAST column rather than a filler cell, so no
+    // dead column is ever visible. Every other column keeps the exact width the
+    // user dragged it to.
+    const horizontalSlack = Math.max(
+        0,
+        viewport.width - (table.getTotalSize() + ROW_NUM_COL_W),
+    );
+    const renderedColWidth = useCallback(
+        (col: { id: string; getSize: () => number }) =>
+            col.getSize() + (col.id === lastLeafColId ? horizontalSlack : 0),
+        [lastLeafColId, horizontalSlack],
+    );
+
+    // Vertical slack becomes inert filler rows, so the striping runs to the
+    // bottom of the pane instead of stopping at the last record.
+    const bodyRowCount = table.getRowModel().rows.length;
+    const fillerRowCount = useMemo(() => {
+        if (viewport.height === 0 || bodyRowCount === 0) return 0;
+        const available =
+            viewport.height - HEADER_H - (showAggFooter ? AGG_FOOTER_H : 0);
+        const used = bodyRowCount * rowHeightPx;
+        return Math.max(0, Math.ceil((available - used) / rowHeightPx));
+    }, [viewport.height, bodyRowCount, rowHeightPx, showAggFooter]);
+
     // Batch 9: commit insert row
     const commitInsert = useCallback(async () => {
         if (!fn.tableName) return;
@@ -2058,15 +2110,15 @@ export function TableGridView({
             {viewMode === "data" && (
                 <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
                 <div className="flex flex-1 min-h-0 overflow-hidden">
-                <div className="flex-1 overflow-auto scrollbar-thin bg-row">
+                <div ref={gridViewportRef} className="flex-1 overflow-auto scrollbar-thin bg-row">
                     <div className="min-w-full block align-middle">
                         <Table
                             className="w-full border-collapse text-[12px] font-mono border-separate border-spacing-0 bg-row"
                             // minWidth (not width): fill the pane when the columns are
                             // narrower than it, but still scroll when they overflow. The
-                            // trailing spacer cell in each row absorbs the slack, so the
-                            // real columns keep the exact widths the user dragged them to.
-                            style={{ minWidth: table.getTotalSize() }}
+                            // slack is handed to the last column (see renderedColWidth),
+                            // so no empty filler column is ever shown.
+                            style={{ minWidth: table.getTotalSize() + ROW_NUM_COL_W }}
                         >
                             <TableHeader className="sticky top-0 z-10 bg-card/96 backdrop-blur-md shadow-[0_1px_0_var(--color-border)]">
                                 {table.getHeaderGroups().map((headerGroup) => (
@@ -2087,13 +2139,11 @@ export function TableGridView({
                                             const colId = header.column.id;
                                             const isColSelected =
                                                 selectedColId === colId;
-                                            const colSize =
-                                                header.column.getSize();
                                             return (
                                                 <TableHead
                                                     key={header.id}
                                                     style={{
-                                                        width: colSize,
+                                                        width: renderedColWidth(header.column),
                                                         position: "relative",
                                                     }}
                                                     className={cn(
@@ -2199,10 +2249,6 @@ export function TableGridView({
                                                 </TableHead>
                                             );
                                         })}
-                                        {/* Spacer: absorbs the slack so the header
-                                            reaches the right edge without widening
-                                            any real column. */}
-                                        <TableHead aria-hidden className="h-8 bg-card/96 p-0" />
                                     </TableRow>
                                 ))}
                             </TableHeader>
@@ -2231,7 +2277,7 @@ export function TableGridView({
                                         {table.getVisibleLeafColumns().map((col, ci) => (
                                             <TableCell
                                                 key={col.id}
-                                                style={{ width: col.getSize() }}
+                                                style={{ width: renderedColWidth(col) }}
                                                 className="relative h-8 p-0 border-r border-border last:border-r-0"
                                             >
                                                 <input
@@ -2259,7 +2305,6 @@ export function TableGridView({
                                                 />
                                             </TableCell>
                                         ))}
-                                        <TableCell aria-hidden className="p-0" />
                                     </TableRow>
                                 )}
                                 {table.getRowModel().rows.length === 0 ? (
@@ -2358,7 +2403,7 @@ export function TableGridView({
                                                             <TableCell
                                                                 key={cell.id}
                                                                 style={{
-                                                                    width: cell.column.getSize(),
+                                                                    width: renderedColWidth(cell.column),
                                                                 }}
                                                                 className={cn(
                                                                     "relative h-8 overflow-hidden border-r border-border px-4 text-foreground/92 whitespace-nowrap text-ellipsis last:border-r-0",
@@ -2461,13 +2506,43 @@ export function TableGridView({
                                                             </TableCell>
                                                         );
                                                     })}
-                                                {/* Spacer: carries the row's stripe out
-                                                    to the right edge of the pane. */}
-                                                <TableCell aria-hidden className="p-0 border-0" />
                                             </TableRow>
                                         );
                                     })
                                 )}
+                                {/* Filler rows — inert. They carry the striping down to
+                                    the bottom of the pane so the grid doesn't stop dead
+                                    at the last record. Parity continues from the real
+                                    rows, so the alternation never doubles up at the seam. */}
+                                {Array.from({ length: fillerRowCount }).map((_, i) => {
+                                    const idx = bodyRowCount + i;
+                                    const stripe = idx % 2 === 0 ? "bg-row" : "bg-row-alt";
+                                    return (
+                                        <TableRow
+                                            key={`filler-${i}`}
+                                            aria-hidden
+                                            className={cn(rowHeightClass, stripe, "hover:bg-transparent")}
+                                        >
+                                            <TableCell
+                                                className={cn(
+                                                    "w-11 border-r border-border sticky left-0 z-20 shadow-[1px_0_0_var(--color-border)] p-0",
+                                                    rowHeightClass,
+                                                    stripe,
+                                                )}
+                                            />
+                                            {visibleLeafCols.map((col) => (
+                                                <TableCell
+                                                    key={col.id}
+                                                    style={{ width: renderedColWidth(col) }}
+                                                    className={cn(
+                                                        "border-r border-border last:border-r-0 p-0",
+                                                        rowHeightClass,
+                                                    )}
+                                                />
+                                            ))}
+                                        </TableRow>
+                                    );
+                                })}
                             </TableBody>
                             {/* Feature 3: Aggregation footer row */}
                             {showAggFooter && (
@@ -2495,7 +2570,7 @@ export function TableGridView({
                                             return (
                                                 <td
                                                     key={col.id}
-                                                    style={{ width: col.getSize() }}
+                                                    style={{ width: renderedColWidth(col) }}
                                                     className="h-7 px-3 border-r border-border last:border-r-0 cursor-pointer select-none group/agg"
                                                     onClick={() =>
                                                         setFooterMetrics((prev) => ({
@@ -2523,7 +2598,6 @@ export function TableGridView({
                                                 </td>
                                             );
                                         })}
-                                        <td aria-hidden className="p-0" />
                                     </tr>
                                 </tfoot>
                             )}
