@@ -1,4 +1,5 @@
 import type { StateCreator } from "zustand";
+import { ROUTES, appNavigate, appPathname } from "@/app/navigation";
 import { toast } from "sonner";
 import type {
   ConnectionConfig,
@@ -297,9 +298,10 @@ export const createConnectionSlice: StateCreator<AppState, [], [], ConnectionSli
 
       // If the user triggered connect while on the new-connection page (either
       // from the page-mode dialog or from the edit modal opened via the sidebar),
-      // navigate back to the main view so the page hides automatically.
-      if (get().activeView === "new-connection") {
-        set({ activeView: "main" });
+      // send them back to the workspace so the page hides automatically. Guarded
+      // on the route: connecting from anywhere else must not yank the user away.
+      if (appPathname() === ROUTES.newConnection) {
+        appNavigate(ROUTES.workspace, { replace: true });
       }
 
       return true;

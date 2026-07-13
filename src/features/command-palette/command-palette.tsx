@@ -15,7 +15,9 @@ import {
     CommandSeparator,
 } from "@/components/ui/command";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
+import { useNavigate } from "react-router";
 import { useAppStore } from "@/stores/useAppStore";
+import { ROUTES } from "@/app/navigation";
 import { ConnectionFunction } from "@/types";
 import { filterFunctions } from "@/lib/db-functions";
 import { DB_LOGO as DB_ICON, DB_COLOR } from "@/components/shared/db-ui";
@@ -40,11 +42,11 @@ export function CommandPalette() {
         connectionTables,
         invokeFunction,
         setActiveFunctionOnly,
-        setActiveView,
         setEditingConnection,
         pinnedTables,
         savedQueries,
     } = useAppStore();
+    const navigate = useNavigate();
     const [query, setQuery] = React.useState("");
 
     // Schema search mode: triggered by leading "@"
@@ -477,7 +479,7 @@ export function CommandPalette() {
                                 <CommandItem
                                     onSelect={() => {
                                         setEditingConnection(null);
-                                        setActiveView("new-connection");
+                                        navigate(ROUTES.newConnection);
                                         setCommandPaletteOpen(false);
                                     }}
                                 >
@@ -501,7 +503,7 @@ export function CommandPalette() {
                         <CommandItem
                             onSelect={() => {
                                 setEditingConnection(null);
-                                setActiveView("new-connection");
+                                navigate(ROUTES.newConnection);
                                 setCommandPaletteOpen(false);
                             }}
                         >
@@ -517,7 +519,7 @@ export function CommandPalette() {
                         </CommandItem>
                         <CommandItem
                             onSelect={() => {
-                                setActiveView("settings");
+                                navigate(ROUTES.settings);
                                 setCommandPaletteOpen(false);
                             }}
                         >

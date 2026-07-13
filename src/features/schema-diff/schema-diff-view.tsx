@@ -14,7 +14,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
+import { useNavigate } from "react-router";
 import { useAppStore } from "@/stores/useAppStore";
+import { ROUTES } from "@/app/navigation";
 import { tauriApi } from "@/lib/tauri-api";
 import { toast } from "sonner";
 import type { SchemaDiff, TableDiff, ColumnDiff, SchemaGraphTable, ForeignKeyRelation, RelationshipDiff, DiffStatus } from "@/types";
@@ -231,7 +233,7 @@ function SideSelector({
 // ── Main view ─────────────────────────────────────────────────────────────────
 
 export function SchemaDiffView() {
-	const { setActiveView } = useAppStore();
+	const navigate = useNavigate();
 
 	const [srcConnId, setSrcConnId] = useState("");
 	const [srcDb, setSrcDb] = useState("");
@@ -287,7 +289,7 @@ export function SchemaDiffView() {
 		<div className="flex h-full flex-col bg-background">
 			{/* Header */}
 			<div className="bg-sidebar/95 border-border flex h-10 shrink-0 items-center gap-3 border-b px-4">
-				<Button variant="ghost" size="icon-xs" onClick={() => setActiveView("main")} className="h-7 w-7 text-foreground/60">
+				<Button variant="ghost" size="icon-xs" onClick={() => navigate(ROUTES.workspace)} className="h-7 w-7 text-foreground/60">
 					<ArrowLeft size={13} />
 				</Button>
 				<ArrowRightLeft size={13} className="text-foreground/70" />

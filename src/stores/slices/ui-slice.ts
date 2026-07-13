@@ -3,8 +3,6 @@ import type { ConnectionConfig } from "@/types";
 import { THEME_KEY, loadLayout, saveLayout } from "../lib/persistence";
 import type { AppState } from "../useAppStore";
 
-export type AppView = "main" | "settings" | "new-connection" | "schema-diff";
-
 export interface UiSlice {
   // ---- UI state ----
   expandedConnections: string[]; // connectionIds with open tree in sidebar
@@ -18,7 +16,6 @@ export interface UiSlice {
   theme: "dark" | "light";
   isLoading: boolean;
   showConnectionsManager: boolean;
-  activeView: AppView;
 
   // ---- Actions: UI ----
   toggleConnectionExpanded: (connectionId: string) => void;
@@ -32,7 +29,6 @@ export interface UiSlice {
   setTheme: (theme: "dark" | "light") => void;
   setLoading: (loading: boolean) => void;
   setShowConnectionsManager: (show: boolean) => void;
-  setActiveView: (view: AppView) => void;
 }
 
 export const createUiSlice: StateCreator<AppState, [], [], UiSlice> = (set) => ({
@@ -45,7 +41,6 @@ export const createUiSlice: StateCreator<AppState, [], [], UiSlice> = (set) => (
   showConnectionsManager: false,
   theme: (localStorage.getItem(THEME_KEY) as "dark" | "light") ?? "dark",
   isLoading: false,
-  activeView: "main",
 
   toggleConnectionExpanded: (connectionId) =>
     set((state) => ({
@@ -98,5 +93,4 @@ export const createUiSlice: StateCreator<AppState, [], [], UiSlice> = (set) => (
   },
   setLoading: (isLoading) => set({ isLoading }),
   setShowConnectionsManager: (showConnectionsManager) => set({ showConnectionsManager }),
-  setActiveView: (activeView) => set({ activeView }),
 });

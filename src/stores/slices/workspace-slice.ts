@@ -1,4 +1,5 @@
 import type { StateCreator } from "zustand";
+import { ROUTES, appNavigate } from "@/app/navigation";
 import { toast } from "sonner";
 import type {
   CellEditHistoryEntry,
@@ -85,6 +86,9 @@ export const createWorkspaceSlice: StateCreator<AppState, [], [], WorkspaceSlice
   // ---- Function invocation ----
 
   invokeFunction: async (fn, args = {}) => {
+    // Invoking a function always lands the user on the workspace. `replace` so
+    // this side effect never leaves a back-button entry behind.
+    appNavigate(ROUTES.workspace, { replace: true });
     const state = get();
     const { connectionTables, connections } = state;
     // Helper: get flat table list for a connection (merge all databases)
@@ -99,11 +103,11 @@ export const createWorkspaceSlice: StateCreator<AppState, [], [], WorkspaceSlice
       const { invocationResult, pendingSqlValue } = get();
       const savedTabs = tabs.map((t) => t.id === activeTabId ? { ...t, result: invocationResult, pendingSql: pendingSqlValue } : t);
       activeTabId = existingTab.id;
-      set({ tabs: savedTabs, activeTabId: existingTab.id, activeFunction: fn, invocationResult: existingTab.result, pendingSqlValue: existingTab.pendingSql, showConnectionsManager: false, activeView: "main" });
+      set({ tabs: savedTabs, activeTabId: existingTab.id, activeFunction: fn, invocationResult: existingTab.result, pendingSqlValue: existingTab.pendingSql, showConnectionsManager: false });
     } else if (!activeTabId || tabs.length === 0) {
       const newId = `tab-${Date.now()}`;
       activeTabId = newId;
-      set({ activeTabId: newId, tabs: [{ id: newId, fn, result: null, pendingSql: get().pendingSqlValue, pendingEdits: [], undoHistory: [], label: getTabLabel(fn), filters: [createDefaultFilter()], filteredResult: null, filtersActive: false }], showConnectionsManager: false, activeView: "main" });
+      set({ activeTabId: newId, tabs: [{ id: newId, fn, result: null, pendingSql: get().pendingSqlValue, pendingEdits: [], undoHistory: [], label: getTabLabel(fn), filters: [createDefaultFilter()], filteredResult: null, filtersActive: false }], showConnectionsManager: false });
     } else {
       // No existing tab for this fn — open a new tab instead of overwriting
       const newId = `tab-${Date.now()}`;
@@ -112,7 +116,6 @@ export const createWorkspaceSlice: StateCreator<AppState, [], [], WorkspaceSlice
         tabs: [...s.tabs, { id: newId, fn, result: null, pendingSql: "", pendingEdits: [], undoHistory: [], label: getTabLabel(fn), filters: [createDefaultFilter()], filteredResult: null, filtersActive: false }],
         activeTabId: newId,
         showConnectionsManager: false,
-        activeView: "main",
       }));
     }
 
@@ -124,7 +127,7 @@ export const createWorkspaceSlice: StateCreator<AppState, [], [], WorkspaceSlice
       }));
 
     // Set loading state with the active function. Keep the SQL editor visible so users can cancel running queries.
-    set({ activeFunction: fn, showConnectionsManager: false, activeView: "main" });
+    set({ activeFunction: fn, showConnectionsManager: false });
     setResult({
       fn,
       outputType: fn.type === "query" || fn.type === "execute" ? "sql-editor" : "idle",
@@ -341,7 +344,8 @@ export const createWorkspaceSlice: StateCreator<AppState, [], [], WorkspaceSlice
     }
   },
 
-  setActiveFunctionOnly: (fn) =>
+  setActiveFunctionOnly: (fn) => {
+    appNavigate(ROUTES.workspace, { replace: true });
     set((s) => {
       const result: FunctionInvocationResult = { fn, outputType: "sql-editor", isLoading: false, invokedAt: Date.now() };
       return {
@@ -349,18 +353,19 @@ export const createWorkspaceSlice: StateCreator<AppState, [], [], WorkspaceSlice
         invocationResult: result,
         pendingSqlValue: "",
         showConnectionsManager: false,
-        activeView: "main",
         tabs: s.tabs.map((t) => (t.id === s.activeTabId ? { ...t, fn, result, label: getTabLabel(fn), pendingSql: "" } : t)),
       };
-    }),
+    });
+  },
 
-  clearActiveFunction: () =>
+  clearActiveFunction: () => {
+    appNavigate(ROUTES.workspace, { replace: true });
     set({
       activeFunction: null,
       invocationResult: null,
       pendingSqlValue: "",
-      activeView: "main",
-    }),
+    });
+  },
 
   setActiveConnection: (connectionId) =>
     set((s) => ({
@@ -535,6 +540,7 @@ export const createWorkspaceSlice: StateCreator<AppState, [], [], WorkspaceSlice
   // ---- Tab management ----
 
   openNewTab: () => {
+    appNavigate(ROUTES.workspace, { replace: true });
     const { connectedIds, connectionFunctions } = get();
     const firstConnId = connectedIds[0];
     if (!firstConnId) return;
@@ -549,12 +555,12 @@ export const createWorkspaceSlice: StateCreator<AppState, [], [], WorkspaceSlice
       invocationResult: result,
       pendingSqlValue: "",
       showConnectionsManager: false,
-      activeView: "main",
     }));
     scheduleWorkspaceSave(get);
   },
 
   openFnInNewTab: async (fn) => {
+    appNavigate(ROUTES.workspace, { replace: true });
     const id = `tab-${Date.now()}`;
     const loadingResult: FunctionInvocationResult = { fn, outputType: "idle", isLoading: true, invokedAt: Date.now() };
     set((s) => ({
@@ -564,7 +570,6 @@ export const createWorkspaceSlice: StateCreator<AppState, [], [], WorkspaceSlice
       invocationResult: loadingResult,
       pendingSqlValue: "",
       showConnectionsManager: false,
-      activeView: "main",
     }));
     await get().invokeFunction(fn);
     scheduleWorkspaceSave(get);

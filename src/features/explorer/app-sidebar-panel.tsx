@@ -27,7 +27,9 @@ import {
     PanelLeftOpen,
     PanelLeftClose,
 } from "lucide-react";
+import { useMatch } from "react-router";
 import { useAppStore } from "@/stores/useAppStore";
+import { ROUTES } from "@/app/navigation";
 import { DB_LOGO, DB_COLOR } from "@/components/shared/db-ui";
 import { GROUP_PRESETS } from "@/features/connections/lib/groups";
 import { ImportExportDialog } from "@/features/connections/import-export-dialog";
@@ -597,7 +599,7 @@ function DatabaseNode({
         </div>
     );
 }
-// ── Saved Connections List (shown when activeView === "new-connection") ────────
+// ── Saved Connections List (shown on the /connections/new route) ───────────────
 function SavedConnectionsList({
     connections,
     connectedIds,
@@ -1047,7 +1049,6 @@ const Sidebar = () => {
         setEditingConnection,
         setConnectionDialogOpen,
         addConnection,
-        activeView,
         pinnedTables,
         pinTable,
         unpinTable,
@@ -1058,6 +1059,7 @@ const Sidebar = () => {
         dbTabsCollapsed,
         toggleDbTabs,
     } = useAppStore();
+    const onNewConnectionRoute = !!useMatch(ROUTES.newConnection);
 
      const [filter, setFilter] = useState("");
      const [loadingIds, setLoadingIds] = useState<Set<string>>(new Set());
@@ -1176,7 +1178,7 @@ const Sidebar = () => {
     };
 
     // ── New-connection mode: show saved connections list inline in sidebar ──
-    if (activeView === "new-connection") {
+    if (onNewConnectionRoute) {
         return (
             <div className="flex h-full min-h-0 overflow-hidden bg-sidebar">
                 <SavedConnectionsList

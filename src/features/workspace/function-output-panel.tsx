@@ -11,7 +11,9 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { useNavigate } from "react-router";
 import { useAppStore } from "@/stores/useAppStore";
+import { ROUTES } from "@/app/navigation";
 import { IdleView } from "@/features/workspace/idle-view";
 import { ConnectionsHome } from "@/features/connections/connections-home";
 import { TableListView } from "@/features/workspace/table-list-view";
@@ -111,8 +113,8 @@ const FunctionOutput = () => {
 		appSettings,
 		showConnectionsManager,
 		setShowConnectionsManager,
-		setActiveView,
 	} = useAppStore();
+	const navigate = useNavigate();
 	const activeConnObj = useMemo(() => { const connId = activeFunction?.connectionId; return connId ? connections.find((c) => c.id === connId) ?? null : null; }, [activeFunction, connections]);
 	const isProductionConn = useMemo(() => !!(activeConnObj?.group?.toLowerCase().includes("prod")), [activeConnObj]);
 	const [page, setPage] = useState(0);
@@ -298,7 +300,7 @@ const FunctionOutput = () => {
 	const renderContent = () => {
 		const openNewConnectionPage = () => {
 			setShowConnectionsManager(false);
-			setActiveView("new-connection");
+			navigate(ROUTES.newConnection);
 		};
 
 		const outputType = invocationResult?.outputType ?? "idle";

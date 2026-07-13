@@ -25,7 +25,9 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
+import { useNavigate } from "react-router";
 import { useAppStore } from "@/stores/useAppStore";
+import { ROUTES } from "@/app/navigation";
 import { SETTINGS_CONTENT_WIDTH_CLASS } from "./sections/settings-primitives";
 import { AppearanceSection } from "./sections/appearance-section";
 import { EditorSection } from "./sections/editor-section";
@@ -96,8 +98,9 @@ const NAV: { id: Section; label: string; description: string; icon: LucideIcon }
     },
 ];
 
-export function SettingsPage({ onActivate }: { onActivate?: () => void }) {
-    const { setActiveView } = useAppStore();
+export function SettingsPage() {
+    const navigate = useNavigate();
+    const setLicenseDialogOpen = useAppStore((s) => s.setLicenseDialogOpen);
     const [activeSection, setActiveSection] = useState<Section>("appearance");
     const [searchQuery, setSearchQuery] = useState("");
     const filteredNav = useMemo(() => {
@@ -130,7 +133,7 @@ export function SettingsPage({ onActivate }: { onActivate?: () => void }) {
                     variant="ghost"
                     size="icon-sm"
                     aria-label="Back to workspace"
-                    onClick={() => setActiveView("main")}
+                    onClick={() => navigate(ROUTES.workspace)}
                     className="shrink-0"
                 >
                     <ChevronDown className="rotate-90" />
@@ -246,8 +249,8 @@ export function SettingsPage({ onActivate }: { onActivate?: () => void }) {
                         <TabsContent value="license" className="mt-0 flex w-full min-w-0 flex-col gap-6">
                             <LicenseSection
                                 onActivate={() => {
-                                    setActiveView("main");
-                                    onActivate?.();
+                                    navigate(ROUTES.workspace);
+                                    setLicenseDialogOpen(true);
                                 }}
                             />
                         </TabsContent>

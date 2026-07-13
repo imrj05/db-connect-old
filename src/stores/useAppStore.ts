@@ -6,6 +6,7 @@ import { createQuerySlice, type QuerySlice } from "./slices/query-slice";
 import { createTableSlice, type TableSlice } from "./slices/table-slice";
 import { createUiSlice, type UiSlice } from "./slices/ui-slice";
 import { createSettingsSlice, type SettingsSlice } from "./slices/settings-slice";
+import { createLicenseSlice, type LicenseSlice } from "./slices/license-slice";
 
 // Re-exported for consumers that historically imported these from the store
 export type { AppSettings, EditorThemeOption, RecentTable } from "./types";
@@ -15,7 +16,8 @@ export type AppState = ConnectionSlice &
   QuerySlice &
   TableSlice &
   UiSlice &
-  SettingsSlice;
+  SettingsSlice &
+  LicenseSlice;
 
 export const useAppStore = create<AppState>()((...a) => ({
   ...createConnectionSlice(...a),
@@ -24,6 +26,7 @@ export const useAppStore = create<AppState>()((...a) => ({
   ...createTableSlice(...a),
   ...createUiSlice(...a),
   ...createSettingsSlice(loadSettings, saveSettings)(...a),
+  ...createLicenseSlice(...a),
 }));
 
 // Apply initial theme class to <html> at module load time (before first React render)

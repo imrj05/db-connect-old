@@ -17,7 +17,9 @@ import {
     CheckIcon,
     ArrowRightLeft,
 } from "lucide-react";
+import { useLocation, useNavigate } from "react-router";
 import { useAppStore } from "@/stores/useAppStore";
+import { ROUTES } from "@/app/navigation";
 import { DB_LOGO, DB_COLOR } from "@/components/shared/db-ui";
 import { resolveEnv } from "@/lib/env-safety";
 import { EnvBadge } from "@/components/ui/env-badge";
@@ -106,15 +108,19 @@ const AppBrand = ({ compact = false }: { compact?: boolean }) => (
 );
 
 // ── Title Bar ─────────────────────────────────────────────────────────────────
-interface TitleBarProps {
-    isLicensed?: boolean | null;
-    onActivate?: () => void;
-}
-const TitleBar = ({ isLicensed, onActivate }: TitleBarProps) => {
+const TitleBar = () => {
+    const navigate = useNavigate();
+    const { pathname } = useLocation();
+    const onSettings = pathname === ROUTES.settings;
+    const onSchemaDiff = pathname === ROUTES.schemaDiff;
+
+    const licenseCheck = useAppStore((s) => s.licenseCheck);
+    const setLicenseDialogOpen = useAppStore((s) => s.setLicenseDialogOpen);
+    // null while the offline check is still in flight — the badge stays hidden
+    const isLicensed = licenseCheck?.ok ?? null;
+
     const {
         setCommandPaletteOpen,
-        setActiveView,
-        activeView,
         activeFunction,
         connectedIds,
         connections,
@@ -521,7 +527,7 @@ const TitleBar = ({ isLicensed, onActivate }: TitleBarProps) => {
                             <DropdownMenuSeparator />
                             <DropdownMenuItem
                                 onSelect={() => {
-                                    setActiveView("main");
+                                    navigate(ROUTES.workspace);
                                     setShowConnectionsManager(true);
                                 }}
                                 className="gap-2 px-3 py-2 text-[12px] font-medium text-foreground/80"
@@ -540,7 +546,7 @@ const TitleBar = ({ isLicensed, onActivate }: TitleBarProps) => {
                                 style={noDragStyle}
                                 variant="outline"
                                 size="sm"
-                                onClick={onActivate}
+                                onClick={() => setLicenseDialogOpen(true)}
                                 className="h-8 gap-1.5 rounded-md border-warning/35 bg-warning/8 px-3 text-warning hover:border-warning/50 hover:bg-warning/12"
                             >
                                 <KeyRound size={10} className="shrink-0" />
@@ -559,14 +565,14 @@ const TitleBar = ({ isLicensed, onActivate }: TitleBarProps) => {
                             variant="outline"
                             size="sm"
                             aria-label="Schema Diff"
-                            onClick={() => setActiveView(activeView === "schema-diff" ? "main" : "schema-diff")}
-                            className={cn("h-7 rounded-md border-transparent bg-transparent px-2.5 text-muted-foreground hover:bg-card hover:text-foreground", activeView === "schema-diff" && "bg-card text-foreground")}
+                            onClick={() => navigate(onSchemaDiff ? ROUTES.workspace : ROUTES.schemaDiff)}
+                            className={cn("h-7 rounded-md border-transparent bg-transparent px-2.5 text-muted-foreground hover:bg-card hover:text-foreground", onSchemaDiff && "bg-card text-foreground")}
                         >
                             <ArrowRightLeft size={11} className="shrink-0" />
                         </Button>
                     </TooltipTrigger>
                     <TooltipContent side="bottom" sideOffset={4}>
-                        {activeView === "schema-diff" ? "Close schema diff" : "Schema diff"}
+                        {onSchemaDiff ? "Close schema diff" : "Schema diff"}
                     </TooltipContent>
                 </Tooltip>
                 <Tooltip>
@@ -576,14 +582,14 @@ const TitleBar = ({ isLicensed, onActivate }: TitleBarProps) => {
                             variant="outline"
                             size="sm"
                             aria-label="Settings"
-                            onClick={() => setActiveView(activeView === "settings" ? "main" : "settings")}
+                            onClick={() => navigate(onSettings ? ROUTES.workspace : ROUTES.settings)}
                             className="h-7 rounded-md border-transparent bg-transparent px-2.5 text-muted-foreground hover:bg-card hover:text-foreground"
                         >
                             <Settings size={11} className="shrink-0" />
                         </Button>
                     </TooltipTrigger>
                     <TooltipContent side="bottom" sideOffset={4}>
-                        {activeView === "settings" ? "Close settings" : "Settings"}
+                        {onSettings ? "Close settings" : "Settings"}
                     </TooltipContent>
                 </Tooltip>
             </div>
