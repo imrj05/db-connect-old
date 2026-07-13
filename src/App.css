@@ -3,141 +3,178 @@
 @import "shadcn/tailwind.css";
 @custom-variant dark (&.dark, &:is(.dark *));
 
+/* ==========================================================================
+ * COLOR SYSTEM — macOS (AppKit)
+ *
+ * Values are the real NSColor system + semantic colors, read out of AppKit on
+ * macOS 26 rather than copied from a blog post. Two properties of Apple's
+ * system are load-bearing and worth preserving:
+ *
+ *   1. Labels and separators are ALPHA over the surface, not fixed greys.
+ *      labelColor is black/white at 85%, separatorColor at ~10%. Compositing
+ *      is what makes text sit *in* a surface instead of on top of it, and it
+ *      keeps every surface (canvas, card, sidebar) automatically consistent.
+ *
+ *   2. Apple ships two reds/greens/oranges: a vivid FILL (systemRed #FF383C)
+ *      and an accessible variant for text. We use the accessible ones, because
+ *      systemRed as text on white is only 3.3:1 — and the env-safety signal is
+ *      the one thing in this app that must never be hard to read.
+ *
+ * ONE DELIBERATE DEVIATION: Apple's secondaryLabelColor is 49.8% alpha, which
+ * measures 3.95:1 on white — it FAILS WCAG AA for body text. PRODUCT.md commits
+ * to AA. We use 56%, the lowest alpha that clears 4.5:1 on all three surfaces
+ * (worst case: sidebar, 4.66:1). Faithful to the structure, honest about the bar.
+ * ========================================================================== */
+
 :root {
-    /* ========================================
-   * CORE COLORS — LIGHT (AppKit palette)
-   * Monochrome accent; semantic hues live only in the safety tags.
-   * ====================================== */
-    --background: #F5F5F6;            /* AppColors.bgBase */
-    --foreground: #1A1B1F;            /* AppColors.textPrimary */
-    --card: #FFFFFF;                  /* AppColors.bgCard */
-    --card-foreground: #1A1B1F;
-    --popover: #FFFFFF;              /* AppColors.bgOverlay */
-    --popover-foreground: #1A1B1F;
-    /* Interactive accent — a refined blue over the neutral base. Drives CTAs,
-       selection/active tints (bg-primary/15), links, focus and the live dot.
-       (The AppColors near-black is kept only for high-emphasis text.) */
-    --primary: #2563EB;
+    /* Surfaces — the System Settings model: quiet canvas, cards lift, chrome recedes.
+       sidebar #E9E9EC  <  background #F6F6F8  <  card #FFFFFF */
+    --background: #F6F6F8;
+    --card: #FFFFFF;                    /* controlBackgroundColor */
+    --popover: #FFFFFF;
+
+    /* Labels — NSColor labelColor / secondaryLabelColor, composited */
+    --foreground: rgb(0 0 0 / 0.85);
+    --card-foreground: rgb(0 0 0 / 0.85);
+    --popover-foreground: rgb(0 0 0 / 0.85);
+    --secondary-foreground: rgb(0 0 0 / 0.85);
+    --accent-foreground: rgb(0 0 0 / 0.85);
+    --muted-foreground: rgb(0 0 0 / 0.56);   /* see deviation note above */
+
+    /* Interactive accent — NSColor controlAccentColor. Drives CTAs, selection,
+       links, focus rings and the live-connection dot. */
+    --primary: #007AFF;
     --primary-foreground: #FFFFFF;
-    --secondary: #ECEDEF;            /* AppColors.bgElevated */
-    --secondary-foreground: #1A1B1F;
-    --muted: #ECEDEF;                /* AppColors.bgElevated */
-    --muted-foreground: #6B6D76;     /* AppColors.textSecondary */
-    --accent: #E7E8EB;               /* hover surface — a touch deeper than muted for a visible hover */
-    --accent-foreground: #1A1B1F;
-    --destructive: #C5392E;          /* AppColors.tagDangerText */
+
+    /* Fills */
+    --secondary: #EEEEF0;
+    --muted: #EEEEF0;
+    --accent: #E4E4E7;                  /* hover surface */
+
+    /* Semantic — Apple's accessible (text-safe) system colors */
+    --destructive: #D70015;             /* systemRed, accessible */
     --destructive-foreground: #FFFFFF;
-    --warning: #9C6300;              /* AppColors.tagCheckText */
+    --warning: #A05E00;                 /* darkened systemOrange, AA on white */
     --warning-foreground: #FFFFFF;
-    --success: #1A7A43;              /* AppColors.tagSafeText */
+    --success: #1E7A34;                 /* systemGreen, accessible */
     --success-foreground: #FFFFFF;
-    --border: #DBDCE1;               /* AppColors.borderSubtle, slightly firmer for definition */
-    --input: #CFD0D5;                /* control/outline border */
-    --ring: #2563EB;                 /* focus ring = interactive accent */
+
+    /* Hairlines — NSColor separatorColor (black @ ~10%) */
+    --border: rgb(0 0 0 / 0.10);
+    --input: rgb(0 0 0 / 0.16);
+    --ring: #007AFF;
+
+    /* Chrome rail — title bar + sidebar. Recessed below the canvas so content
+       and white cards read as lifted above it. */
+    --sidebar: #E9E9EC;
+    --sidebar-foreground: rgb(0 0 0 / 0.85);
+    --sidebar-primary: #007AFF;
+    --sidebar-primary-foreground: #FFFFFF;
+    --sidebar-accent: #DEDEE2;          /* row hover on the rail */
+    --sidebar-accent-foreground: rgb(0 0 0 / 0.85);
+    --sidebar-border: rgb(0 0 0 / 0.09);
+    --sidebar-ring: #007AFF;
+
+    /* NSColor selectedTextBackgroundColor */
+    --selection: #B3D7FF;
+
     --chart-1: oklch(0.828 0.111 230.318);
     --chart-2: oklch(0.685 0.169 237.323);
     --chart-3: oklch(0.588 0.158 241.966);
     --chart-4: oklch(0.5 0.134 242.749);
     --chart-5: oklch(0.443 0.11 240.79);
-    /* Sidebar + title bar form the app chrome: a solid, quietly-recessed rail
-       so content (bg-background) and white cards read as lifted above it.
-       Kept opaque for a defined look; frosted translucency lives in menus. */
-    --sidebar: #ECEDEF;             /* AppColors.bgElevated */
-    --sidebar-foreground: #1A1B1F;
-    --sidebar-primary: #2563EB;
-    --sidebar-primary-foreground: #FFFFFF;
-    --sidebar-accent: #E0E1E5;      /* row hover on the chrome rail */
-    --sidebar-accent-foreground: #1A1B1F;
-    --sidebar-border: #DDDEE2;
-    --sidebar-ring: #2563EB;
+
     --radius: 0.625rem;
-    /* ========================================
-   * EMBER ENV SAFETY TOKENS (LIGHT) — the AppColors safety-tag hues
-   * ====================================== */
-    --env-prod: #C5392E;             /* AppColors.tagDangerText */
-    --env-staging: #9C6300;          /* AppColors.tagCheckText */
-    --env-local: #1A7A43;            /* AppColors.tagSafeText */
-    /* Default neutral — resolved to a real env color at runtime by App.tsx once a
-       connection is active. Never default to green (“safe”): a safety signal that
-       says safe with no connection is worse than no signal. */
+
+    /* ── Ambient env safety (DESIGN.md §7) ──
+       Apple's accessible red/amber/green. These are safety signals, so they are
+       held to AA as text, and are never colour-alone (always paired with a
+       PROD/STG/LCL badge). */
+    --env-prod: #D70015;
+    --env-staging: #A05E00;
+    --env-local: #1E7A34;
+    /* Neutral until a connection is live. Never default to green ("safe"): a
+       safety signal that says safe with no connection is worse than no signal. */
     --env-color: transparent;
 }
 
-/* ========================================
- * DARK MODE (macOS)
- * ====================================== */
+/* ==========================================================================
+ * DARK (darkAqua)
+ * Elevation follows Apple's dark ladder: systemBackground #1C1C1E →
+ * secondarySystemBackground #2C2C2E → tertiary #3A3A3C.
+ * ========================================================================== */
 .dark {
-    --background: #15161A;            /* AppColors.bgBase */
-    --foreground: #F2F2F3;            /* AppColors.textPrimary */
-    --card: #1C1D22;                  /* AppColors.bgCard */
-    --card-foreground: #F2F2F3;
-    --popover: #2A2B33;              /* AppColors.bgOverlay */
-    --popover-foreground: #F2F2F3;
-    /* Interactive accent — a bright blue that pops on the dark canvas. */
-    --primary: #3B82F6;
+    --background: #1C1C1E;
+    --card: #2C2C2E;
+    --popover: #2C2C2E;
+
+    --foreground: rgb(255 255 255 / 0.85);
+    --card-foreground: rgb(255 255 255 / 0.85);
+    --popover-foreground: rgb(255 255 255 / 0.85);
+    --secondary-foreground: rgb(255 255 255 / 0.85);
+    --accent-foreground: rgb(255 255 255 / 0.85);
+    --muted-foreground: rgb(255 255 255 / 0.55);   /* Apple's dark value already clears AA */
+
+    --primary: #0A84FF;                 /* systemBlue, dark */
     --primary-foreground: #FFFFFF;
-    --secondary: #23242B;            /* AppColors.bgElevated */
-    --secondary-foreground: #F2F2F3;
-    --muted: #23242B;                /* AppColors.bgElevated */
-    --muted-foreground: #9A9CA5;     /* AppColors.textSecondary */
-    --accent: #292A32;               /* hover surface — a touch above muted */
-    --accent-foreground: #F2F2F3;
-    --destructive: #F2685C;          /* AppColors.tagDangerText */
-    --destructive-foreground: #15161A;
-    --warning: #F2B84B;              /* AppColors.tagCheckText */
-    --warning-foreground: #15161A;
-    --success: #5FD98A;              /* AppColors.tagSafeText */
-    --success-foreground: #15161A;
-    --border: #33343C;               /* AppColors.borderSubtle, firmer for definition */
-    --input: #3E3F49;                /* control/outline border */
-    --ring: #3B82F6;                 /* focus ring = interactive accent */
-    /* Chrome rail sits between the (darker) content canvas and the (lighter)
-       cards: content #15161A < sidebar #191A1F < card #1C1D22. */
-    --sidebar: #191A1F;
-    --sidebar-foreground: #F2F2F3;
-    --sidebar-primary: #3B82F6;
+
+    --secondary: #2C2C2E;
+    --muted: #2C2C2E;
+    --accent: #3A3A3C;
+
+    /* Dark mode inverts the semantic pairing: the fill is the light tint and the
+       label is dark. White-on-red would be 2.6:1 here. */
+    --destructive: #FF6961;
+    --destructive-foreground: #1C1C1E;
+    --warning: #FF9F0A;
+    --warning-foreground: #1C1C1E;
+    --success: #30DB5B;
+    --success-foreground: #1C1C1E;
+
+    --border: rgb(255 255 255 / 0.10);
+    --input: rgb(255 255 255 / 0.16);
+    --ring: #0A84FF;
+
+    --sidebar: #232325;
+    --sidebar-foreground: rgb(255 255 255 / 0.85);
+    --sidebar-primary: #0A84FF;
     --sidebar-primary-foreground: #FFFFFF;
-    --sidebar-accent: #24252C;      /* row hover on the chrome rail */
-    --sidebar-accent-foreground: #F2F2F3;
-    --sidebar-border: #2A2B33;
-    --sidebar-ring: #3B82F6;
+    --sidebar-accent: #313134;
+    --sidebar-accent-foreground: rgb(255 255 255 / 0.85);
+    --sidebar-border: rgb(255 255 255 / 0.09);
+    --sidebar-ring: #0A84FF;
+
+    --selection: #3F638B;               /* selectedTextBackgroundColor, dark */
+
     --chart-1: oklch(0.828 0.111 230.318);
     --chart-2: oklch(0.685 0.169 237.323);
     --chart-3: oklch(0.588 0.158 241.966);
     --chart-4: oklch(0.5 0.134 242.749);
     --chart-5: oklch(0.443 0.11 240.79);
-    /* ========================================
-   * EMBER ENV SAFETY TOKENS (DARK) — the AppColors safety-tag hues
-   * ====================================== */
-    --env-prod: #F2685C;             /* AppColors.tagDangerText */
-    --env-staging: #F2B84B;          /* AppColors.tagCheckText */
-    --env-local: #5FD98A;            /* AppColors.tagSafeText */
+
+    --env-prod: #FF6961;
+    --env-staging: #FF9F0A;
+    --env-local: #30DB5B;
     --env-color: transparent;
 }
 
-/* ========================================
- * FONTS — non-inline so Tailwind emits these on :root; the user's
- * font choice (settings → fonts) is applied at runtime by App.tsx via
- * documentElement.style.setProperty("--font-sans"/"--font-mono"),
- * which wins over the stylesheet value.
- * ======================================== */
 @theme {
-    /* Soft, large-blur, low-alpha shadows — floating surfaces only
-       (menus, popovers, dialogs); panels stay border-separated. */
-    --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.06);
-    --shadow-sm: 0 1px 3px rgb(0 0 0 / 0.08), 0 1px 2px rgb(0 0 0 / 0.05);
-    --shadow-md: 0 6px 16px -4px rgb(0 0 0 / 0.12), 0 2px 5px -2px rgb(0 0 0 / 0.08);
-    --shadow-lg: 0 12px 32px -8px rgb(0 0 0 / 0.16), 0 3px 9px -3px rgb(0 0 0 / 0.10);
-    --shadow-xl: 0 24px 56px -12px rgb(0 0 0 / 0.22), 0 6px 16px -6px rgb(0 0 0 / 0.12);
+    /* macOS shadows: floating surfaces only (menus, popovers, sheets). Panels
+       stay border-separated — Apple separates in-flow content with hairlines,
+       never elevation. */
+    --shadow-xs: 0 1px 1px rgb(0 0 0 / 0.04);
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.06), 0 0 0 0.5px rgb(0 0 0 / 0.04);
+    --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.10), 0 1px 3px rgb(0 0 0 / 0.06);
+    --shadow-lg: 0 12px 28px -6px rgb(0 0 0 / 0.16), 0 2px 6px rgb(0 0 0 / 0.08);
+    --shadow-xl: 0 24px 56px -12px rgb(0 0 0 / 0.24), 0 6px 16px -6px rgb(0 0 0 / 0.12);
+
     --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, "Cascadia Code", Consolas, monospace;
+
+    /* Apple eases out; it never bounces. */
+    --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
 }
 
-/* ========================================
- * TAILWIND THEME EXPORT — standard shadcn set plus the two allowed
- * extensions: success/warning semantics and the Ember env-safety
- * tokens (a product feature, set at runtime per active connection).
- * ======================================== */
 @theme inline {
     --color-background: var(--background);
     --color-foreground: var(--foreground);
@@ -175,13 +212,12 @@
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
-    /* Stepped radius scale (shadcn formula): controls stay crisp,
-       containers get progressively softer */
+    /* Stepped radius (shadcn formula). macOS: controls stay crisp (6-8px),
+       containers soften (10-14px). */
     --radius-sm: calc(var(--radius) - 4px);
     --radius-md: calc(var(--radius) - 2px);
     --radius-lg: var(--radius);
     --radius-xl: calc(var(--radius) + 4px);
-    /* Env safety color aliases */
     --color-env-prod: var(--env-prod);
     --color-env-staging: var(--env-staging);
     --color-env-local: var(--env-local);
@@ -190,34 +226,50 @@
 
 @layer base {
     * {
-        @apply border-border outline-ring/50;
+        @apply border-border;
     }
 
     body {
         @apply bg-background text-foreground;
-        font-size: 13px;
+        font-size: 13px;             /* macOS system control size */
         line-height: 1.45;
         background-image: none;
         background-color: var(--background);
     }
 
+    /* Apple's focus ring: a 3px accent halo, not a hard outline. Keyboard-only —
+       PRODUCT.md calls focus visibility non-negotiable, but a mouse click on a
+       button shouldn't light it up.
+       This is a FALLBACK for elements with no explicit ring utility: shadcn's
+       `focus-visible:ring-*` lives in the utilities layer and so wins over it.
+       Deliberately sets no border-radius — the halo follows the element's own
+       corner radius, and forcing one here would square off pills and avatars. */
+    :focus-visible {
+        outline: none;
+        box-shadow:
+            0 0 0 1px var(--ring),
+            0 0 0 3.5px color-mix(in srgb, var(--ring) 35%, transparent);
+    }
+
     input::placeholder,
     textarea::placeholder {
-        color: color-mix(in oklch, var(--muted-foreground) 55%, transparent);
+        /* Same alpha as the label ramp — placeholders are held to AA too. */
+        color: var(--muted-foreground);
+        opacity: 1;
     }
 
     ::selection {
-        background: color-mix(in oklch, var(--primary) 38%, var(--card));
+        background: var(--selection);
         color: var(--foreground);
     }
 
     .cm-selectionBackground,
     .cm-focused .cm-selectionBackground {
-        background-color: color-mix(in oklch, var(--primary) 38%, var(--card)) !important;
+        background-color: var(--selection) !important;
     }
 
     .cm-selectionMatch {
-        background-color: color-mix(in oklch, var(--primary) 27%, var(--card)) !important;
+        background-color: color-mix(in srgb, var(--selection) 55%, transparent) !important;
     }
 
     html,
@@ -228,19 +280,22 @@
         overflow: hidden;
         margin: 0;
         padding: 0;
+        /* SF renders thin without this; it's what makes text look native. */
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
     }
 
-    /* Note: the app root (#app-wrapper) sets font-sans, and data/code uses the
-       --font-mono utility. We intentionally do NOT default <html> to mono —
-       doing so would make anything rendered outside #app-wrapper (portals,
-       toasts) inherit mono unnecessarily. */
+    /* Numerals must not jitter as values change — every metric, row count,
+       latency readout and duration in this app updates live. */
+    .font-mono,
+    [class*="tabular"] {
+        font-variant-numeric: tabular-nums;
+    }
 }
 
-/* Native vibrancy (Tauri macOS/Windows): App.tsx sets data-vibrancy when the
+/* Native vibrancy (Tauri macOS/Windows): the shell sets data-vibrancy when the
    window carries a material; html/body go transparent so it shows through
-   behind the translucent sidebar. Content panes stay opaque. */
+   behind the translucent chrome. Content panes stay opaque. */
 html[data-vibrancy="true"],
 html[data-vibrancy="true"] body {
     background-color: transparent;
@@ -253,26 +308,41 @@ html[data-vibrancy="true"] body {
 }
 
 @layer utilities {
+    /* Frosted floating surface — menus, popovers, command palette. Apple uses
+       material for things that float ABOVE the app, never for in-flow panels. */
+    .surface-menu {
+        background-color: color-mix(in srgb, var(--popover) 80%, transparent);
+        backdrop-filter: saturate(180%) blur(20px);
+        -webkit-backdrop-filter: saturate(180%) blur(20px);
+    }
+
+    /* Hairline that survives fractional scaling on Retina. */
+    .hairline-t {
+        box-shadow: inset 0 0.5px 0 0 var(--border);
+    }
+
     .no-scrollbar {
         scrollbar-width: none;
-        /* Firefox */
         -ms-overflow-style: none;
-        /* IE / Edge */
     }
 
     .no-scrollbar::-webkit-scrollbar {
         display: none;
-        /* Chrome / Safari / WebKit */
     }
 
+    /* macOS overlay scrollbars: invisible until the surface is hovered. */
     .scrollbar-thin {
         scrollbar-width: thin;
-        scrollbar-color: var(--border) transparent;
+        scrollbar-color: transparent transparent;
+    }
+
+    .scrollbar-thin:hover {
+        scrollbar-color: color-mix(in srgb, var(--foreground) 28%, transparent) transparent;
     }
 
     .scrollbar-thin::-webkit-scrollbar {
-        width: 6px;
-        height: 6px;
+        width: 9px;
+        height: 9px;
     }
 
     .scrollbar-thin::-webkit-scrollbar-track {
@@ -280,12 +350,20 @@ html[data-vibrancy="true"] body {
     }
 
     .scrollbar-thin::-webkit-scrollbar-thumb {
-        background: var(--border);
-        border-radius: 3px;
+        background: transparent;
+        border-radius: 9999px;
+        border: 2px solid transparent;
+        background-clip: content-box;
+    }
+
+    .scrollbar-thin:hover::-webkit-scrollbar-thumb {
+        background: color-mix(in srgb, var(--foreground) 26%, transparent);
+        background-clip: content-box;
     }
 
     .scrollbar-thin::-webkit-scrollbar-thumb:hover {
-        background: var(--muted-foreground);
+        background: color-mix(in srgb, var(--foreground) 42%, transparent);
+        background-clip: content-box;
     }
 }
 
@@ -301,12 +379,20 @@ html[data-vibrancy="true"] body {
     }
 }
 
-/* Boost structural borders for users who request more contrast. */
+/* Increase Contrast (macOS accessibility setting) — firm up the hairlines and
+   push the secondary label further toward the ink end. */
 @media (prefers-contrast: more) {
     :root {
-        --border: #C4C5C9;
+        --border: rgb(0 0 0 / 0.24);
+        --input: rgb(0 0 0 / 0.36);
+        --muted-foreground: rgb(0 0 0 / 0.72);
+        --sidebar-border: rgb(0 0 0 / 0.22);
     }
+
     .dark {
-        --border: #4A4B54;
+        --border: rgb(255 255 255 / 0.26);
+        --input: rgb(255 255 255 / 0.38);
+        --muted-foreground: rgb(255 255 255 / 0.78);
+        --sidebar-border: rgb(255 255 255 / 0.24);
     }
 }

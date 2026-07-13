@@ -4,7 +4,7 @@
 
 DB Connect is a database client built for clarity and focus. The visual system is guided by a single principle: **comfortable precision**. Every surface, every color, every typographic decision is chosen to reduce cognitive overhead while keeping data front and center.
 
-The design language is **macOS-native** (the AppKit `AppColors` palette for surfaces and safety hues). The interface uses the platform's system fonts (SF Pro for UI, SF Mono for data) over near-neutral surfaces, with a single **blue interactive accent** (`--primary`) that drives CTAs, selection/active tints, links, focus rings, and the live-connection dot. The title bar and sidebar form a single solid **chrome rail** (`--sidebar`) — quietly recessed in light mode, gently lifted in dark — so the content canvas and white cards read as floating above it. Floating surfaces (menus, popovers, dialogs) are frosted — translucent with backdrop blur over an `NSVisualEffectView` vibrancy layer — and carry soft, large-blur shadows; content panes stay opaque. In-flow panels remain flat and are separated by hairline borders. Beyond the blue accent, **the only saturated colors are the safety tags** (§2.2, §7) — green/amber/red — so a warm/danger hue always means an environment or status signal.
+The design language is **macOS-native**, and literally so: the palette is the real AppKit `NSColor` system — system + semantic colors read out of the OS, not approximated. The interface uses the platform's system fonts (SF Pro for UI, SF Mono for data) with a single **blue interactive accent** (`--primary` = `controlAccentColor`, `#007AFF`) that drives CTAs, selection/active tints, links, focus rings, and the live-connection dot. The title bar and sidebar form a single solid **chrome rail** (`--sidebar`), recessed below the canvas so content and white cards read as lifted above it. Floating surfaces (menus, popovers, dialogs) are frosted — translucent with backdrop blur over an `NSVisualEffectView` vibrancy layer; content panes stay opaque. In-flow panels remain flat and are separated by hairline borders — Apple separates in-flow content with hairlines, never elevation. Beyond the blue accent, **the only saturated colors are the safety tags** (§2.2, §7) — green/amber/red — so a warm/danger hue always means an environment or status signal.
 
 **Density:** 6/10 (Comfortable Data). Row height is 32px. Panels breathe. Data is legible without crowding.
 **Variance:** 3/10 (Predictably Structured). Consistent grid alignment across all panels and controls.
@@ -16,56 +16,68 @@ The design language is **macOS-native** (the AppKit `AppColors` palette for surf
 
 ## 2. Color Palette & Roles
 
-All colors are expressed in the **standard shadcn token vocabulary** — there is no app-specific color layer beyond `--success`/`--warning` and the four env-safety tokens (§7). Surfaces and safety hues come from the AppKit `AppColors` palette; the interactive accent (`--primary`/`--ring`) is a refined blue that reads clearly for active/selected/focus states.
+All colors are expressed in the **standard shadcn token vocabulary** — there is no app-specific color layer beyond `--success`/`--warning`, the env-safety tokens (§7), and `--selection`. The values are the real macOS system colors, read from AppKit rather than eyeballed.
 
-### 2.1 Dark Mode (Default — AppColors)
+Two properties of Apple's system are load-bearing and must be preserved when editing tokens:
 
-| Token | Hex | AppColors source | Role |
-|-------|-----|------------------|------|
-| `--background` | `#15161A` | `bgBase` | Base canvas, content panes |
-| `--sidebar` | `#191A1F` | between `bgBase`/`bgCard` | Title bar + sidebar chrome (solid rail) |
-| `--card` | `#1C1D22` | `bgCard` | Cards, inset panels, grid chrome |
-| `--popover` | `#2A2B33` | `bgOverlay` | Menus, popovers, dialogs (frosted) |
-| `--muted` / `--secondary` / `--accent` | `#23242B` | `bgElevated` | Muted fills, striping, hover fills |
-| `--foreground` | `#F2F2F3` | `textPrimary` | Primary text, data values |
-| `--muted-foreground` | `#9A9CA5` | `textSecondary` | Labels, column headers, metadata |
-| `--border` | `#2E2F37` | `borderSubtle` | Hairline structural borders |
-| `--input` | `#3A3B44` | `buttonSecondaryBorder` | Control / outline borders |
-| `--primary` / `--ring` | `#3B82F6` | blue accent | CTAs, selection, active, focus, links |
-| `--border` / `--input` | `#33343C` / `#3E3F49` | `borderSubtle` (firmer) | Hairline / control borders |
+1. **Labels and separators are alpha over the surface, not fixed greys.** `labelColor` is black/white at 85%; `separatorColor` at ~10%. Compositing is what makes text sit *in* a surface rather than on it, and it keeps every surface (canvas, card, sidebar) automatically consistent — change a surface and the labels still land correctly.
+2. **Apple ships two variants of each hue:** a vivid *fill* (`systemRed` `#FF383C`) and an accessible variant for text. We use the accessible ones, because `systemRed` as text on white measures only 3.3:1 — and the env-safety signal is the one thing in this app that must never be hard to read.
 
-### 2.2 Environmental Safety Accents
+> **One deliberate deviation from Apple.** `secondaryLabelColor` is 49.8% alpha, which measures **3.95:1** on white — it *fails* WCAG AA for body text. PRODUCT.md commits to AA, so `--muted-foreground` uses **56%**, the lowest alpha that clears 4.5:1 on all three light surfaces (worst case: the sidebar rail, 4.66:1). Faithful to the structure; honest about the bar.
 
-The only saturated colors in the system. These are the safety tags from AppColors, mapped onto both the env-safety tokens and the general UI semantics.
+### 2.1 Light (aqua)
 
-| Token | AppColors source | Light / Dark hex | CSS Var | Role |
-|-------|------------------|------------------|---------|------|
-| **Prod Red** | `tagDangerText` | `#C5392E` / `#F2685C` | `--env-prod` / `--destructive` | Production env badge, destructive CTAs |
-| **Staging Amber** | `tagCheckText` | `#9C6300` / `#F2B84B` | `--env-staging` / `--warning` | Staging env badge, pending edits |
-| **Local Green** | `tagSafeText` | `#1A7A43` / `#5FD98A` | `--env-local` / `--success` | Local env badge, success states |
+| Token | Value | NSColor source | Role |
+|-------|-------|----------------|------|
+| `--background` | `#F6F6F8` | window canvas | Base canvas |
+| `--sidebar` | `#E9E9EC` | sidebar material | Title bar + sidebar chrome (recessed rail) |
+| `--card` / `--popover` | `#FFFFFF` | `controlBackgroundColor` | Cards, panels, menus |
+| `--muted` / `--secondary` | `#EEEEF0` | — | Muted fills, striping |
+| `--accent` | `#E4E4E7` | — | Hover surface |
+| `--foreground` | `rgb(0 0 0 / .85)` | `labelColor` | Primary text, data values |
+| `--muted-foreground` | `rgb(0 0 0 / .56)` | `secondaryLabelColor`* | Labels, column headers, placeholders |
+| `--border` | `rgb(0 0 0 / .10)` | `separatorColor` | Hairlines |
+| `--input` | `rgb(0 0 0 / .16)` | — | Control / field outlines |
+| `--primary` / `--ring` | `#007AFF` | `controlAccentColor` | CTAs, selection, active, focus, links |
+| `--selection` | `#B3D7FF` | `selectedTextBackgroundColor` | Text selection |
 
-`--destructive`, `--warning`, and `--success` carry the same three safety hues, so safety semantics and general UI semantics stay in lockstep. The blue accent is reserved for interaction; a warm hue (red/amber/green) always signals an environment or status.
+\* nudged from Apple's 49.8% to 56% for AA — see the deviation note above.
+
+### 2.2 Dark (darkAqua)
+
+Elevation follows Apple's dark ladder: `systemBackground #1C1C1E` → `secondarySystemBackground #2C2C2E` → `tertiary #3A3A3C`.
+
+| Token | Value | NSColor source | Role |
+|-------|-------|----------------|------|
+| `--background` | `#1C1C1E` | `windowBackgroundColor` | Base canvas |
+| `--sidebar` | `#232325` | — | Chrome rail |
+| `--card` / `--popover` | `#2C2C2E` | secondary system bg | Cards, panels, menus |
+| `--accent` | `#3A3A3C` | tertiary system bg | Hover surface |
+| `--foreground` | `rgb(255 255 255 / .85)` | `labelColor` | Primary text |
+| `--muted-foreground` | `rgb(255 255 255 / .55)` | `secondaryLabelColor` | Labels (already clears AA) |
+| `--border` | `rgb(255 255 255 / .10)` | `separatorColor` | Hairlines |
+| `--primary` / `--ring` | `#0A84FF` | `systemBlue` (dark) | CTAs, selection, focus |
+| `--selection` | `#3F638B` | `selectedTextBackgroundColor` | Text selection |
+
+### 2.3 Environmental Safety Accents
+
+The only saturated colors in the system. Apple's **accessible** red/amber/green, held to AA as text because they carry the safety signal.
+
+| Token | Light / Dark | CSS Var | Role |
+|-------|--------------|---------|------|
+| **Prod Red** | `#D70015` / `#FF6961` | `--env-prod` / `--destructive` | Production badge, destructive CTAs |
+| **Staging Amber** | `#A05E00` / `#FF9F0A` | `--env-staging` / `--warning` | Staging badge, pending edits |
+| **Local Green** | `#1E7A34` / `#30DB5B` | `--env-local` / `--success` | Local badge, success states |
+
+`--destructive`, `--warning` and `--success` carry the same three safety hues, so safety and general UI semantics stay in lockstep. The blue accent is reserved for interaction; a warm hue always signals an environment or status.
+
+In **dark mode the semantic pairing inverts**: the fill is the light tint and the label is dark (`--destructive-foreground: #1C1C1E`). White on `#FF6961` would be 2.6:1.
 
 **Environmental CTA Rule:** The primary action button always inherits the active environment color.
 
 ### 2.3 SQL Syntax Highlighting
 
 SQL syntax colors in the editor come from the user-selected CodeMirror theme (Editor → Syntax highlighting settings, one theme per appearance mode). They are intentionally not driven by app tokens. The Ambient Safety semantics (destructive red, modifying amber) still apply outside the editor — in confirmation dialogs, badges, and CTAs — via `--env-prod` / `--env-staging` / `--env-local`.
-
-### 2.4 Light Mode (AppColors)
-
-| Token | Hex | AppColors source | Role |
-|-------|-----|------------------|------|
-| `--background` | `#F5F5F6` | `bgBase` | Base canvas, content panes |
-| `--sidebar` | `#ECEDEF` | `bgElevated` | Title bar + sidebar chrome (solid rail) |
-| `--card` / `--popover` | `#FFFFFF` | `bgCard` / `bgOverlay` | Cards, inset panels, menus |
-| `--muted` / `--secondary` / `--accent` | `#ECEDEF` | `bgElevated` | Muted fills, hover fills |
-| `--foreground` | `#1A1B1F` | `textPrimary` | Primary text |
-| `--muted-foreground` | `#6B6D76` | `textSecondary` | Labels, inactive states |
-| `--border` | `#E2E3E6` | `borderSubtle` | Hairline structural lines |
-| `--input` | `#D6D7DA` | `buttonSecondaryBorder` | Control / outline borders |
-| `--primary` / `--ring` | `#2563EB` | blue accent | CTAs, selection, active, focus, links |
-| `--border` / `--input` | `#DBDCE1` / `#CFD0D5` | `borderSubtle` (firmer) | Hairline / control borders |
 
 ---
 
@@ -108,7 +120,7 @@ Fonts remain user-selectable (Settings → Fonts); the settings apply at runtime
 ### 4.1 Buttons
 
 **Primary Action (Blue accent)**
-- Background: `--primary` (`#2563EB` light / `#3B82F6` dark)
+- Background: `--primary` (`#007AFF` light / `#0A84FF` dark)
 - Text: `--primary-foreground` (white)
 - 12–13px, weight 500–600, padding `6px 14px`, `rounded-md`
 - Hover: `brightness(1.08)`
@@ -212,11 +224,13 @@ Surfaces step in lightness as they stack upward, using the standard shadcn ladde
 
 The two-pixel top border of the window and environment badges (in the title bar) always reflect the active connection's environment:
 
-| Environment | Color | AppColors source (light / dark) | Token |
-|-------------|-------|--------------------------------|-------|
-| Production | Red | `tagDangerText` `#C5392E` / `#F2685C` | `--env-prod` |
-| Staging | Amber | `tagCheckText` `#9C6300` / `#F2B84B` | `--env-staging` |
-| Local | Green | `tagSafeText` `#1A7A43` / `#5FD98A` | `--env-local` |
+| Environment | Color | Light / Dark | Token |
+|-------------|-------|--------------|-------|
+| Production | Red | `#D70015` / `#FF6961` | `--env-prod` |
+| Staging | Amber | `#A05E00` / `#FF9F0A` | `--env-staging` |
+| Local | Green | `#1E7A34` / `#30DB5B` | `--env-local` |
+
+All three clear WCAG AA as text on every surface (§2), and are never colour-alone — each is paired with a PROD / STG / LCL badge.
 
 The `--env-color` CSS variable resolves to the active environment's color and is applied to the top border, the env badge, and CTA buttons when a prod/staging connection is active. It defaults to `transparent` — never green — when no connection is live: a safety signal that says "safe" with no connection is worse than no signal.
 

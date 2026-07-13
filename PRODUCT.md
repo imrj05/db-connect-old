@@ -6,7 +6,7 @@ product
 
 ## Users
 
-Developers and data-adjacent engineers who work across several databases at once — Postgres, MySQL, SQLite, MongoDB, Redis — often against dev, staging, and production simultaneously. They live in editors and terminals, expect keyboard-first workflows, and open this app to get an answer or make a change, not to admire it. Context: long working sessions, frequent env-switching, real stakes when the connection badge says PROD.
+Developers and data-adjacent engineers who work across several databases at once — Postgres and MySQL — often against dev, staging, and production simultaneously. They live in editors and terminals, expect keyboard-first workflows, and open this app to get an answer or make a change, not to admire it. Context: long working sessions, frequent env-switching, real stakes when the connection badge says PROD.
 
 ## Product Purpose
 
@@ -27,7 +27,7 @@ Comfortable precision. Quiet, workspace-like, trustworthy. The interface is a we
 2. **Ambient safety, never modal nagging.** Environment awareness (prod red / staging amber / local green) runs through borders, badges, CTAs, and SQL tokens continuously — so destructive-action dialogs are the last line of defense, not the first.
 3. **Keyboard-first, mouse-optional.** Every workflow has a shortcut path; focus states are visible; new features ship with their key bindings, not as an afterthought.
 4. **Instant over animated.** State changes are immediate. Motion exists only where it communicates (and respects reduced-motion).
-5. **One window, many engines.** Features must work coherently across all five databases or degrade gracefully and honestly — no Postgres-only affordances that silently break elsewhere.
+5. **One window, many engines.** Features must work coherently across both supported engines or degrade gracefully and honestly — no Postgres-only affordances that silently break on MySQL.
 
 ## Accessibility & Inclusion
 
