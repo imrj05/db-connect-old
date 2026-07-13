@@ -46,10 +46,16 @@
     --primary: #007AFF;
     --primary-foreground: #FFFFFF;
 
-    /* Fills */
-    --secondary: #EEEEF0;
-    --muted: #EEEEF0;
-    --accent: #E4E4E7;                  /* hover surface */
+    /* Fills — ALPHA, like Apple's systemFill family, for the same reason the
+       labels are alpha: a fill has to sit on the canvas, on a card, on the
+       sidebar rail and on a grid row, and those are at very different
+       lightnesses. One opaque value cannot land the same on all of them — it was
+       why dark mode's hover/active states didn't mirror light's. Composited,
+       each fill is a fixed perceptual step (~6 L* resting, ~9 L* hover) on
+       whatever it lands on, and light/dark mirror automatically. */
+    --secondary: rgb(0 0 0 / 0.06);
+    --muted: rgb(0 0 0 / 0.06);
+    --accent: rgb(0 0 0 / 0.10);        /* hover / active surface */
 
     /* Semantic — Apple's accessible (text-safe) system colors */
     --destructive: #D70015;             /* systemRed, accessible */
@@ -70,7 +76,7 @@
     --sidebar-foreground: rgb(0 0 0 / 0.85);
     --sidebar-primary: #007AFF;
     --sidebar-primary-foreground: #FFFFFF;
-    --sidebar-accent: #DEDEE2;          /* row hover on the rail */
+    --sidebar-accent: rgb(0 0 0 / 0.10);   /* row hover on the rail — same step as --accent */
     --sidebar-accent-foreground: rgb(0 0 0 / 0.85);
     --sidebar-border: rgb(0 0 0 / 0.09);
     --sidebar-ring: #007AFF;
@@ -122,9 +128,12 @@
     --primary: #0A84FF;                 /* systemBlue, dark */
     --primary-foreground: #FFFFFF;
 
-    --secondary: #2C2C2E;
-    --muted: #2C2C2E;
-    --accent: #3A3A3C;
+    /* Mirrors light exactly — see the note there. The old opaque values had
+       --muted and --secondary set to #2C2C2E, i.e. IDENTICAL to --card, so every
+       muted/secondary fill on a card was invisible in dark mode. */
+    --secondary: rgb(255 255 255 / 0.06);
+    --muted: rgb(255 255 255 / 0.06);
+    --accent: rgb(255 255 255 / 0.10);
 
     /* Dark mode inverts the semantic pairing: the fill is the light tint and the
        label is dark. White-on-red would be 2.6:1 here. */
@@ -143,7 +152,7 @@
     --sidebar-foreground: rgb(255 255 255 / 0.85);
     --sidebar-primary: #0A84FF;
     --sidebar-primary-foreground: #FFFFFF;
-    --sidebar-accent: #313134;
+    --sidebar-accent: rgb(255 255 255 / 0.10);
     --sidebar-accent-foreground: rgb(255 255 255 / 0.85);
     --sidebar-border: rgb(255 255 255 / 0.09);
     --sidebar-ring: #0A84FF;

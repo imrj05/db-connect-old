@@ -34,8 +34,8 @@ Two properties of Apple's system are load-bearing and must be preserved when edi
 | `--background` | `#F6F6F8` | window canvas | Base canvas |
 | `--sidebar` | `#E9E9EC` | sidebar material | Title bar + sidebar chrome (recessed rail) |
 | `--card` / `--popover` | `#FFFFFF` | `controlBackgroundColor` | Cards, panels, menus |
-| `--muted` / `--secondary` | `#EEEEF0` | — | Muted fills, striping |
-| `--accent` | `#E4E4E7` | — | Hover surface |
+| `--muted` / `--secondary` | `rgb(0 0 0 / .06)` | `systemFill` family | Resting fills |
+| `--accent` / `--sidebar-accent` | `rgb(0 0 0 / .10)` | `systemFill` family | Hover / active surface |
 | `--foreground` | `rgb(0 0 0 / .85)` | `labelColor` | Primary text, data values |
 | `--muted-foreground` | `rgb(0 0 0 / .56)` | `secondaryLabelColor`* | Labels, column headers, placeholders |
 | `--border` | `rgb(0 0 0 / .10)` | `separatorColor` | Hairlines |
@@ -44,6 +44,22 @@ Two properties of Apple's system are load-bearing and must be preserved when edi
 | `--selection` | `#B3D7FF` | `selectedTextBackgroundColor` | Text selection |
 
 \* nudged from Apple's 49.8% to 56% for AA — see the deviation note above.
+
+**Fills are alpha, not opaque — and this is load-bearing.** A fill has to sit on the
+canvas, on a card, on the sidebar rail and on a grid row, and in dark those are at
+very different lightnesses (`#1C1C1E`, `#2C2C2E`, `#232325`, `#1E1E1E`). A single
+opaque value cannot land the same on all of them: the old `--muted`/`--secondary`
+were `#2C2C2E`, *identical to `--card`*, so every muted fill on a card was invisible
+in dark mode, and hover states did not mirror light's. Composited, each fill is a
+fixed perceptual step on whatever surface it lands on:
+
+| | resting (6%) | hover / active (10%) |
+|---|---|---|
+| Light | ≈ −5 L* | ≈ −9 L* |
+| Dark | ≈ +6 L* | ≈ +10 L* |
+
+If you ever replace these with hex values, dark mode's interaction states will
+silently drift away from light's again.
 
 ### 2.2 Dark (darkAqua)
 
@@ -54,7 +70,8 @@ Elevation follows Apple's dark ladder: `systemBackground #1C1C1E` → `secondary
 | `--background` | `#1C1C1E` | `windowBackgroundColor` | Base canvas |
 | `--sidebar` | `#232325` | — | Chrome rail |
 | `--card` / `--popover` | `#2C2C2E` | secondary system bg | Cards, panels, menus |
-| `--accent` | `#3A3A3C` | tertiary system bg | Hover surface |
+| `--muted` / `--secondary` | `rgb(255 255 255 / .06)` | `systemFill` family | Resting fills |
+| `--accent` / `--sidebar-accent` | `rgb(255 255 255 / .10)` | `systemFill` family | Hover / active surface |
 | `--foreground` | `rgb(255 255 255 / .85)` | `labelColor` | Primary text |
 | `--muted-foreground` | `rgb(255 255 255 / .55)` | `secondaryLabelColor` | Labels (already clears AA) |
 | `--border` | `rgb(255 255 255 / .10)` | `separatorColor` | Hairlines |
