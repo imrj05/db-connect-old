@@ -18,7 +18,7 @@ import { IdleView } from "@/features/workspace/idle-view";
 import { ConnectionsHome } from "@/features/connections/connections-home";
 import { TableListView } from "@/features/workspace/table-list-view";
 import { ConnectionSrcView } from "@/features/connections/connection-src-view";
-import { TabBar } from "@/features/workspace/tab-bar";
+import { TabBar, RESULT_PANEL_ID } from "@/features/workspace/tab-bar";
 import { TableGridView } from "@/features/table-grid/table-grid-view";
 import { SqlEditorView } from "@/features/sql-editor/sql-editor-view";
 
@@ -530,7 +530,14 @@ const FunctionOutput = () => {
 				onDuplicateTab={duplicateTab}
 				onReorderTabs={reorderTabs}
 			/>
-			<div className="flex-1 min-h-0 overflow-hidden bg-card">{renderContent()}</div>
+			<div
+				id={RESULT_PANEL_ID}
+				role="tabpanel"
+				aria-labelledby={activeTabId ? `tab-${activeTabId}` : undefined}
+				className="flex-1 min-h-0 overflow-hidden bg-card"
+			>
+				{renderContent()}
+			</div>
 			{/* Destructive query confirmation dialog */}
 			<AlertDialog
 				open={!!pendingDangerSql}
