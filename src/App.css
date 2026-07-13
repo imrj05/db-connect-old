@@ -78,6 +78,13 @@
     /* NSColor selectedTextBackgroundColor */
     --selection: #B3D7FF;
 
+    /* Data-grid rows — NSColor.alternatingContentBackgroundColors, i.e. exactly
+       what NSTableView stripes with. The grid is this product's main surface, so
+       it gets first-class tokens rather than borrowing --card/--muted (which are
+       identical to each other in dark, so striping with them shows nothing). */
+    --row: #FFFFFF;
+    --row-alt: #F4F5F5;
+
     --chart-1: oklch(0.828 0.111 230.318);
     --chart-2: oklch(0.685 0.169 237.323);
     --chart-3: oklch(0.588 0.158 241.966);
@@ -142,6 +149,11 @@
     --sidebar-ring: #0A84FF;
 
     --selection: #3F638B;               /* selectedTextBackgroundColor, dark */
+
+    /* Apple's dark alternate row is white @ 4.7% over #1E1E1E; pre-composited
+       here so a selection tint can layer on top without double-compositing. */
+    --row: #1E1E1E;
+    --row-alt: #292929;
 
     --chart-1: oklch(0.828 0.111 230.318);
     --chart-2: oklch(0.685 0.169 237.323);
@@ -208,6 +220,8 @@
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
+    --color-row: var(--row);
+    --color-row-alt: var(--row-alt);
     /* Stepped radius (shadcn formula). macOS: controls stay crisp (6-8px),
        containers soften (10-14px). */
     --radius-sm: calc(var(--radius) - 4px);

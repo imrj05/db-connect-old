@@ -104,7 +104,7 @@ export function TableRow({
                         className={cn(
                             "group flex h-7 w-full items-center gap-2.5 overflow-hidden rounded-md pl-1.5 pr-2.5 transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none",
                             isActive
-                                ? "bg-primary/15/82 text-foreground shadow-xs ring-1 ring-border"
+                                ? "bg-primary/15 text-foreground shadow-xs ring-1 ring-border"
                                 : "text-foreground/72 hover:bg-card hover:text-foreground",
                         )}
                     >

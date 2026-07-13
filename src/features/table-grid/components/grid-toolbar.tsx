@@ -357,7 +357,7 @@ export function GridToolbar({
 									cellSearch
 										? "bg-chart-2/12 text-chart-2 border-chart-2/18 hover:bg-chart-2/16"
 										: showSearchBar
-											? "bg-primary/15/72 text-foreground"
+											? "bg-primary/14 text-foreground"
 											: "bg-popover text-foreground/68 hover:bg-card",
 								)}
 							>

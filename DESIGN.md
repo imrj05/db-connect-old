@@ -61,7 +61,26 @@ Elevation follows Apple's dark ladder: `systemBackground #1C1C1E` → `secondary
 | `--primary` / `--ring` | `#0A84FF` | `systemBlue` (dark) | CTAs, selection, focus |
 | `--selection` | `#3F638B` | `selectedTextBackgroundColor` | Text selection |
 
-### 2.3 Environmental Safety Accents
+### 2.3 Data-grid rows
+
+The grid is the product's main surface, so it gets first-class tokens rather than
+borrowing `--card`/`--muted` — which are *identical* in dark mode, so striping
+with them showed nothing at all. Values are `NSColor.alternatingContentBackgroundColors`,
+i.e. exactly what `NSTableView` stripes with.
+
+| Token | Light | Dark | Role |
+|-------|-------|------|------|
+| `--row` | `#FFFFFF` | `#1E1E1E` | Even rows, grid canvas |
+| `--row-alt` | `#F4F5F5` | `#292929` | Odd rows |
+
+Apple's dark alternate is white @ 4.7% over `#1E1E1E`; it is pre-composited here
+so a selection tint can layer on top without double-compositing.
+
+Row selection is `bg-primary/15` plus an **inset** 2px leading bar. It must stay
+inset: a real `border-l-2` on only the selected row shifts every cell 2px right
+as the user arrows down the grid.
+
+### 2.4 Environmental Safety Accents
 
 The only saturated colors in the system. Apple's **accessible** red/amber/green, held to AA as text because they carry the safety signal.
 

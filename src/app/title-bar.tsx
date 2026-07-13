@@ -458,7 +458,7 @@ const TitleBar = () => {
                                             }}
                                             className={cn(
                                                 "grid grid-cols-[24px_minmax(0,1fr)_24px] items-center gap-2.5 rounded-md px-2 py-2",
-                                                 isActive && "bg-primary/15/64 focus:bg-primary/15/64",
+                                                 isActive && "bg-primary/12 focus:bg-primary/12",
                                              )}
                                          >
                                              <span className={cn(

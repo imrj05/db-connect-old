@@ -62,7 +62,7 @@ export function FilterBar({
                         join: filters[1].join === "AND" ? "OR" : "AND",
                       })
                     }
-                    className="size-8 text-foreground/60 hover:bg-primary/15/82 hover:text-foreground"
+                    className="size-8 text-foreground/60 hover:bg-primary/15 hover:text-foreground"
                     title="Toggle AND/OR"
                     aria-label="Toggle first filter join"
                   >

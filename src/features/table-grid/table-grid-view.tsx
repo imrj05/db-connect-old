@@ -2058,11 +2058,15 @@ export function TableGridView({
             {viewMode === "data" && (
                 <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
                 <div className="flex flex-1 min-h-0 overflow-hidden">
-                <div className="flex-1 overflow-auto scrollbar-thin bg-muted">
+                <div className="flex-1 overflow-auto scrollbar-thin bg-row">
                     <div className="min-w-full block align-middle">
                         <Table
-                            className="border-collapse text-[12px] font-mono border-separate border-spacing-0 bg-muted"
-                            style={{ width: table.getTotalSize() }}
+                            className="w-full border-collapse text-[12px] font-mono border-separate border-spacing-0 bg-row"
+                            // minWidth (not width): fill the pane when the columns are
+                            // narrower than it, but still scroll when they overflow. The
+                            // trailing spacer cell in each row absorbs the slack, so the
+                            // real columns keep the exact widths the user dragged them to.
+                            style={{ minWidth: table.getTotalSize() }}
                         >
                             <TableHeader className="sticky top-0 z-10 bg-card/96 backdrop-blur-md shadow-[0_1px_0_var(--color-border)]">
                                 {table.getHeaderGroups().map((headerGroup) => (
@@ -2095,7 +2099,7 @@ export function TableGridView({
                                                     className={cn(
                                                         "h-8 px-4 text-left font-semibold border-r border-border last:border-r-0 cursor-pointer transition-colors select-none overflow-hidden group/th bg-card/96",
                                                         isColSelected
-                                                            ? "bg-primary/15/82 text-foreground"
+                                                            ? "bg-primary/15 text-foreground"
                                                             : header.column.getIsSorted()
                                                                 ? "text-foreground border-b-2 border-b-primary/35 hover:bg-muted"
                                                                 : "text-foreground/68 hover:bg-muted",
@@ -2195,6 +2199,10 @@ export function TableGridView({
                                                 </TableHead>
                                             );
                                         })}
+                                        {/* Spacer: absorbs the slack so the header
+                                            reaches the right edge without widening
+                                            any real column. */}
+                                        <TableHead aria-hidden className="h-8 bg-card/96 p-0" />
                                     </TableRow>
                                 ))}
                             </TableHeader>
@@ -2251,6 +2259,7 @@ export function TableGridView({
                                                 />
                                             </TableCell>
                                         ))}
+                                        <TableCell aria-hidden className="p-0" />
                                     </TableRow>
                                 )}
                                 {table.getRowModel().rows.length === 0 ? (
@@ -2274,13 +2283,16 @@ export function TableGridView({
                                             <TableRow
                                                 key={row.id}
                                                 className={cn(
-                                                    "hover:bg-accent transition-colors group cursor-default",
+                                                    "transition-colors group cursor-default",
                                                     rowHeightClass,
                                                     isSelected || selectedRowIdxSet.has(idx)
-                                                        ? "bg-primary/15/82 border-l-2 border-primary/70"
+                                                        // inset shadow, not border-l-2: a real
+                                                        // border only on the selected row shifts
+                                                        // every cell 2px right as you arrow down.
+                                                        ? "bg-primary/15 shadow-[inset_2px_0_0_var(--primary)]"
                                                         : idx % 2 === 0
-                                                            ? "bg-muted"
-                                                            : "bg-muted/40",
+                                                            ? "bg-row hover:bg-accent"
+                                                            : "bg-row-alt hover:bg-accent",
                                                 )}
                                                 onDoubleClick={() => {
                                                     setSelectedRowIdx(idx);
@@ -2294,8 +2306,8 @@ export function TableGridView({
                                                         isSelected || selectedRowIdxSet.has(idx)
                                                             ? "bg-primary/15 text-foreground font-bold"
                                                             : idx % 2 === 0
-                                                                ? "bg-muted text-foreground/70 hover:bg-primary/15/82 hover:text-foreground"
-                                                                : "bg-muted/40 text-foreground/70 hover:bg-primary/15/82 hover:text-foreground",
+                                                                ? "bg-row text-foreground/70 hover:bg-primary/15 hover:text-foreground"
+                                                                : "bg-row-alt text-foreground/70 hover:bg-primary/15 hover:text-foreground",
                                                     )}
                                                      onClick={(e) => {
                                                         if (e.shiftKey || e.metaKey || e.ctrlKey) {
@@ -2353,7 +2365,7 @@ export function TableGridView({
                                                                     colorStyle && colorStyle.bg,
                                                                     colorStyle && colorStyle.text,
                                                                     pendingEdit && "bg-warning/14 text-warning ring-2 ring-inset ring-warning/55 after:absolute after:left-0 after:top-0 after:h-full after:w-0.5 after:bg-warning/80",
-                                                                    cell.column.id === selectedColId && "bg-primary/15/58",
+                                                                    cell.column.id === selectedColId && "bg-primary/10",
                                                                     isCellSelected && "bg-primary/15 ring-2 ring-inset ring-primary/65 shadow-[inset_0_0_0_1px_var(--primary)]",
                                                                 )}
                                                                 onClick={() => {
@@ -2449,6 +2461,9 @@ export function TableGridView({
                                                             </TableCell>
                                                         );
                                                     })}
+                                                {/* Spacer: carries the row's stripe out
+                                                    to the right edge of the pane. */}
+                                                <TableCell aria-hidden className="p-0 border-0" />
                                             </TableRow>
                                         );
                                     })
@@ -2508,6 +2523,7 @@ export function TableGridView({
                                                 </td>
                                             );
                                         })}
+                                        <td aria-hidden className="p-0" />
                                     </tr>
                                 </tfoot>
                             )}
