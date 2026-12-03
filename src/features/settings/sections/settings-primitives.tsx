@@ -1,21 +1,10 @@
-import { useEffect, useRef, useState, type ComponentProps } from "react";
-import { Check, ChevronDown } from "lucide-react";
+import type { ComponentProps } from "react";
 import {
     Card as BaseCard,
     CardAction as BaseCardAction,
     CardContent as BaseCardContent,
     CardHeader as BaseCardHeader,
 } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import {
-    Command,
-    CommandEmpty,
-    CommandGroup,
-    CommandInput,
-    CommandItem,
-    CommandList,
-} from "@/components/ui/command";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import type { EditorThemeOption } from "@/stores/useAppStore";
 
@@ -96,94 +85,4 @@ export function CardContent({ className, ...props }: ComponentProps<typeof BaseC
 
 export function CardAction({ className, ...props }: ComponentProps<typeof BaseCardAction>) {
     return <BaseCardAction className={cn("self-start", className)} {...props} />;
-}
-
-export function FontPicker({
-    fonts,
-    value,
-    fallbackStack,
-    defaultAlias,
-    defaultAliasStack,
-    placeholder,
-    onSelect,
-    className,
-}: {
-    fonts: { value: string; label: string; isMono: boolean }[];
-    value: string;
-    fallbackStack: string;
-    defaultAlias: string;
-    defaultAliasStack: string;
-    placeholder: string;
-    onSelect: (value: string) => void;
-    className?: string;
-}) {
-    const [open, setOpen] = useState(false);
-    const listRef = useRef<HTMLDivElement>(null);
-
-    useEffect(() => {
-        if (!open) {
-            return undefined;
-        }
-
-        const id = requestAnimationFrame(() => {
-            const selectedItem = listRef.current?.querySelector<HTMLElement>("[data-font-selected='true']");
-            selectedItem?.scrollIntoView({ block: "nearest" });
-        });
-
-        return () => cancelAnimationFrame(id);
-    }, [open]);
-
-    const displayLabel = value === defaultAlias
-        ? fonts.find((font) => font.value === defaultAlias)?.label ?? defaultAlias
-        : fonts.find((font) => font.value === value)?.label ?? value;
-
-    const displayStack = value === defaultAlias
-        ? defaultAliasStack
-        : `"${value}", ${fallbackStack}`;
-
-    return (
-        <Popover open={open} onOpenChange={setOpen}>
-            <PopoverTrigger asChild>
-                <Button variant="outline" className={cn("h-8 w-full justify-between text-sm font-normal", className)}>
-                    <span className="truncate" style={{ fontFamily: displayStack }}>
-                        {displayLabel}
-                    </span>
-                    <ChevronDown data-icon="inline-end" className="opacity-50" />
-                </Button>
-            </PopoverTrigger>
-            <PopoverContent align="start" className="w-72 max-w-[calc(100vw-2rem)] p-0">
-                <div ref={listRef}>
-                    <Command>
-                        <CommandInput placeholder={placeholder} />
-                        <CommandList className="max-h-60">
-                            <CommandEmpty>No fonts found.</CommandEmpty>
-                            <CommandGroup>
-                                {fonts.map((font) => {
-                                    const isSelected = value === font.value;
-                                    const fontStack = font.value === defaultAlias
-                                        ? defaultAliasStack
-                                        : `"${font.value}", ${fallbackStack}`;
-
-                                    return (
-                                        <CommandItem
-                                            key={font.value}
-                                            value={font.value}
-                                            onSelect={() => {
-                                                onSelect(font.value);
-                                                setOpen(false);
-                                            }}
-                                            data-font-selected={isSelected ? "true" : undefined}
-                                        >
-                                            <span style={{ fontFamily: fontStack }}>{font.label}</span>
-                                            {isSelected ? <Check className="ml-auto" /> : null}
-                                        </CommandItem>
-                                    );
-                                })}
-                            </CommandGroup>
-                        </CommandList>
-                    </Command>
-                </div>
-            </PopoverContent>
-        </Popover>
-    );
 }

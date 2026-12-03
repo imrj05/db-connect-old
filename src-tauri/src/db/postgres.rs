@@ -8,6 +8,16 @@ use sqlx::{
 };
 use std::time::Instant;
 
+/// Converts a `Vec<Option<T>>` (a Postgres array that may contain NULL
+/// elements) into a JSON array, mapping `None` to `null`.
+fn opt_array<T>(arr: Vec<Option<T>>, conv: impl Fn(T) -> serde_json::Value) -> serde_json::Value {
+    serde_json::Value::Array(
+        arr.into_iter()
+            .map(|v| v.map(&conv).unwrap_or(serde_json::Value::Null))
+            .collect(),
+    )
+}
+
 pub struct PostgresDriver {
     pub pool: tokio::sync::RwLock<Option<Pool<Postgres>>>,
 }
@@ -469,6 +479,80 @@ impl DatabaseDriver for PostgresDriver {
                             .map(|u| serde_json::Value::String(u.to_string()))
                             .collect(),
                     )
+                } else if let Ok(arr) = row.try_get::<Vec<Option<serde_json::Value>>, _>(i) {
+                    opt_array(arr, |v| v)
+                } else if let Ok(arr) = row.try_get::<Vec<Option<String>>, _>(i) {
+                    opt_array(arr, serde_json::Value::String)
+                } else if let Ok(arr) = row.try_get::<Vec<Option<i64>>, _>(i) {
+                    opt_array(arr, |n| serde_json::Value::Number(n.into()))
+                } else if let Ok(arr) = row.try_get::<Vec<Option<i32>>, _>(i) {
+                    opt_array(arr, |n| serde_json::Value::Number(n.into()))
+                } else if let Ok(arr) = row.try_get::<Vec<Option<i16>>, _>(i) {
+                    opt_array(arr, |n| serde_json::Value::Number(n.into()))
+                } else if let Ok(arr) = row.try_get::<Vec<Option<f64>>, _>(i) {
+                    opt_array(arr, |f| {
+                        serde_json::Number::from_f64(f)
+                            .map(serde_json::Value::Number)
+                            .unwrap_or(serde_json::Value::Null)
+                    })
+                } else if let Ok(arr) = row.try_get::<Vec<Option<f32>>, _>(i) {
+                    opt_array(arr, |f| {
+                        serde_json::Number::from_f64(f as f64)
+                            .map(serde_json::Value::Number)
+                            .unwrap_or(serde_json::Value::Null)
+                    })
+                } else if let Ok(arr) = row.try_get::<Vec<Option<bool>>, _>(i) {
+                    opt_array(arr, serde_json::Value::Bool)
+                } else if let Ok(arr) = row.try_get::<Vec<Option<uuid::Uuid>>, _>(i) {
+                    opt_array(arr, |u| serde_json::Value::String(u.to_string()))
+                } else if let Ok(arr) = row.try_get::<Vec<rust_decimal::Decimal>, _>(i) {
+                    serde_json::Value::Array(
+                        arr.into_iter()
+                            .map(|n| serde_json::Value::String(n.to_string()))
+                            .collect(),
+                    )
+                } else if let Ok(arr) = row.try_get::<Vec<Option<rust_decimal::Decimal>>, _>(i) {
+                    opt_array(arr, |n| serde_json::Value::String(n.to_string()))
+                } else if let Ok(arr) = row.try_get::<Vec<chrono::NaiveDate>, _>(i) {
+                    serde_json::Value::Array(
+                        arr.into_iter()
+                            .map(|d| serde_json::Value::String(d.to_string()))
+                            .collect(),
+                    )
+                } else if let Ok(arr) = row.try_get::<Vec<Option<chrono::NaiveDate>>, _>(i) {
+                    opt_array(arr, |d| serde_json::Value::String(d.to_string()))
+                } else if let Ok(arr) = row.try_get::<Vec<chrono::NaiveTime>, _>(i) {
+                    serde_json::Value::Array(
+                        arr.into_iter()
+                            .map(|t| serde_json::Value::String(t.to_string()))
+                            .collect(),
+                    )
+                } else if let Ok(arr) = row.try_get::<Vec<Option<chrono::NaiveTime>>, _>(i) {
+                    opt_array(arr, |t| serde_json::Value::String(t.to_string()))
+                } else if let Ok(arr) = row.try_get::<Vec<chrono::NaiveDateTime>, _>(i) {
+                    serde_json::Value::Array(
+                        arr.into_iter()
+                            .map(|dt| serde_json::Value::String(dt.to_string()))
+                            .collect(),
+                    )
+                } else if let Ok(arr) = row.try_get::<Vec<Option<chrono::NaiveDateTime>>, _>(i) {
+                    opt_array(arr, |dt| serde_json::Value::String(dt.to_string()))
+                } else if let Ok(arr) = row.try_get::<Vec<chrono::DateTime<chrono::Utc>>, _>(i) {
+                    serde_json::Value::Array(
+                        arr.into_iter()
+                            .map(|dt| serde_json::Value::String(dt.to_rfc3339()))
+                            .collect(),
+                    )
+                } else if let Ok(arr) = row.try_get::<Vec<Option<chrono::DateTime<chrono::Utc>>>, _>(i) {
+                    opt_array(arr, |dt| serde_json::Value::String(dt.to_rfc3339()))
+                } else if let Ok(arr) = row.try_get::<Vec<chrono::DateTime<chrono::FixedOffset>>, _>(i) {
+                    serde_json::Value::Array(
+                        arr.into_iter()
+                            .map(|dt| serde_json::Value::String(dt.to_rfc3339()))
+                            .collect(),
+                    )
+                } else if let Ok(arr) = row.try_get::<Vec<Option<chrono::DateTime<chrono::FixedOffset>>>, _>(i) {
+                    opt_array(arr, |dt| serde_json::Value::String(dt.to_rfc3339()))
                 } else {
                     serde_json::Value::Null
                 };

@@ -1,5 +1,3 @@
-import { DB_FONT_SANS, DB_FONT_MONO } from "@/lib/fonts";
-
 export const DEFAULT_APP_SETTINGS = {
     editorFontSize: 13 as const,
     editorWordWrap: false,
@@ -8,8 +6,6 @@ export const DEFAULT_APP_SETTINGS = {
     uiZoom: 125 as const,
     editorDarkTheme: "dark-one-dark" as const,
     editorLightTheme: "light-github" as const,
-    uiFontFamily: DB_FONT_SANS,
-    monoFontFamily: DB_FONT_MONO,
     rowDensity: "default" as const,
     queryTimeoutSecs: 30,
     queryMaxSqlBytes: 1_048_576,

@@ -17,7 +17,7 @@ export function EngineSelector({
 }) {
 	return (
 		<div className="shrink-0 border-b border-border bg-card px-4 py-2">
-			<div className="grid grid-cols-5 gap-1.5">
+			<div className="grid grid-cols-2 gap-1.5">
 			{DATABASE_ENGINES.map((engine) => {
 				const isActive = selectedType === engine.id;
 				const Logo = DB_LOGOS[engine.id];
@@ -47,7 +47,7 @@ export function EngineSelector({
 							)}>
 								{engine.label}
 							</span>
-							<span className="mt-0.5 hidden truncate text-[10px] text-muted-foreground/48 xl:block">
+							<span className="mt-0.5 block truncate text-[10px] text-muted-foreground/48">
 								{engine.description}
 							</span>
 						</div>

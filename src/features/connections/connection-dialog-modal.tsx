@@ -58,8 +58,8 @@ import {
     Field,
     FieldDescription,
     FieldGroup,
-    FieldLabel,
 } from "@/components/ui/field";
+import { ControlLabel } from "@/components/ui/control-label";
 import {
     Tabs,
     TabsContent,
@@ -490,11 +490,10 @@ const ConnectionDialog = ({ onClose, initialData, mode = "modal" }: ConnectionDi
                                             <FieldGroup className="gap-3">
                                                 <div className="grid gap-2.5 md:grid-cols-2">
                                                     <Field className="gap-1.5">
-                                                        <FieldLabel className="text-xs">
+                                                        <ControlLabel required>
                                                             <Tag className="mr-1 inline size-3 opacity-60" />
                                                             Connection Name
-                                                            <span className="ml-0.5 text-destructive">*</span>
-                                                        </FieldLabel>
+                                                        </ControlLabel>
                                                         <Input
                                                             value={formData.name || ""}
                                                             onChange={(e) => {
@@ -518,10 +517,10 @@ const ConnectionDialog = ({ onClose, initialData, mode = "modal" }: ConnectionDi
                                                         )}
                                                     </Field>
                                                     <Field className="gap-1.5">
-                                                        <FieldLabel className="text-xs">
+                                                        <ControlLabel>
                                                             <Hash className="mr-1 inline size-3 opacity-60" />
                                                             Function Prefix
-                                                        </FieldLabel>
+                                                        </ControlLabel>
                                                         <div className="flex gap-2">
                                                             <Input
                                                                 value={formData.prefix || ""}
@@ -721,26 +720,6 @@ const ConnectionDialog = ({ onClose, initialData, mode = "modal" }: ConnectionDi
                                             </button>
                                         )}
                                     </div>
-
-                                    <div className="rounded-md border border-border bg-card p-3">
-                                        <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground/70">Connection Preview</p>
-                                        <div className="mt-2 flex items-center gap-2.5">
-                                            <div className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-popover">
-                                                <SelectedEngineLogo className={cn("text-lg", DB_COLOR[selectedEngine])} />
-                                            </div>
-                                            <div className="min-w-0">
-                                                <p className="truncate text-[13px] font-semibold text-foreground">
-                                                    {formData.name || "Untitled"}
-                                                </p>
-                                                <p className="text-[11px] text-muted-foreground">
-                                                    {selectedEngineLabel}
-                                                </p>
-                                            </div>
-                                        </div>
-                                        {/* URL preview intentionally only shown once (P5): the same
-                                            ConnectionUrlPreview lives in Advanced Options, so we don’t
-                                            duplicate it here. */}
-                                    </div>
                                 </aside>
                             </div>
                         </div>
@@ -764,7 +743,7 @@ const ConnectionDialog = ({ onClose, initialData, mode = "modal" }: ConnectionDi
                                 <CardContent className="py-3">
                                     <FieldGroup className="gap-2.5">
                                         <Field className="gap-1.5">
-                                            <FieldLabel className="text-xs">Connection URI</FieldLabel>
+                                            <ControlLabel>Connection URI</ControlLabel>
                                             <div className="flex gap-2">
                                                 <Input
                                                     value={uriInput}
@@ -815,7 +794,7 @@ const ConnectionDialog = ({ onClose, initialData, mode = "modal" }: ConnectionDi
                                     </CardDescription>
                                 </CardHeader>
                                 <CardContent className="py-3">
-                                    <div className="grid grid-cols-1 gap-2.5 md:grid-cols-3 lg:grid-cols-5">
+                                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                                         {QUICK_PRESETS.map((preset) => {
                                             const Logo = DB_LOGOS[preset.engine];
                                             return (
@@ -847,9 +826,9 @@ const ConnectionDialog = ({ onClose, initialData, mode = "modal" }: ConnectionDi
                     </div>
                 </TabsContent>
 
-            <div className="shrink-0 border-t border-border bg-card px-5 py-2.5">
-                <div className="flex h-full items-center justify-between gap-3">
-                    <p className={cn("min-w-0 text-[11px] text-muted-foreground/68 text-pretty", isPageMode ? "max-w-[640px]" : "max-w-[390px]")}>
+            <div className="shrink-0 border-t border-border bg-card px-5 py-3">
+                <div className="flex items-center justify-between gap-4">
+                    <p className={cn("min-w-0 text-[11px] leading-snug text-muted-foreground/68 text-pretty", isPageMode ? "max-w-[560px]" : "max-w-[360px]")}>
                         {isConnecting
                             ? isCancellingConnect
                                 ? "Cancelling the connection request..."
@@ -861,6 +840,21 @@ const ConnectionDialog = ({ onClose, initialData, mode = "modal" }: ConnectionDi
                                     : "Saved in the background. You can keep editing, close, or connect now."}
                     </p>
                     <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+                        {initialData && (
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => setShowDeleteConfirm(true)}
+                                className="h-7 px-2.5 text-[11px] font-medium text-destructive/60 hover:text-destructive hover:bg-destructive/10 gap-1.5"
+                            >
+                                <Trash2 size={11} />
+                                Delete
+                            </Button>
+                        )}
+                        {initialData && (
+                            <div className="mx-0.5 h-5 w-px bg-border" aria-hidden="true" />
+                        )}
                         <Button
                             type="button"
                             variant="outline"
@@ -893,28 +887,6 @@ const ConnectionDialog = ({ onClose, initialData, mode = "modal" }: ConnectionDi
                                     ? "Failed"
                                     : "Test"}
                         </Button>
-                        {initialData && (
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => setShowDeleteConfirm(true)}
-                                className="h-7 px-2.5 text-[11px] font-medium text-destructive/60 hover:text-destructive hover:bg-destructive/10 gap-1.5"
-                            >
-                                <Trash2 size={11} />
-                                Delete
-                            </Button>
-                        )}
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={onClose}
-                            disabled={isConnecting}
-                            className="h-7 px-2.5 text-[11px] font-medium"
-                        >
-                            Close
-                        </Button>
                         <Button
                             type="button"
                             variant="outline"
@@ -937,17 +909,27 @@ const ConnectionDialog = ({ onClose, initialData, mode = "modal" }: ConnectionDi
                             Save
                         </Button>
                         <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={onClose}
+                            disabled={isConnecting}
+                            className="h-7 px-2.5 text-[11px] font-medium"
+                        >
+                            Close
+                        </Button>
+                        <Button
                             type="submit"
                             size="sm"
                             // No onClick: the surrounding <form onSubmit={handleFormSubmit}>
                             // handles the submit. Keeping onClick too would double-fire handleConnect.
                             disabled={isConnecting || !formData.name}
-                            className="h-7 px-3 text-[11px] font-medium gap-1.5 active:scale-[0.97]"
+                            className="h-8 px-4 text-xs font-semibold gap-1.5 active:scale-[0.97]"
                         >
                             {isConnecting ? (
-                                <Loader2 size={11} className="animate-spin" />
+                                <Loader2 size={12} className="animate-spin" />
                             ) : (
-                                <CheckCircle2 size={11} />
+                                <CheckCircle2 size={12} />
                             )}
                             {isConnecting
                                 ? isCancellingConnect

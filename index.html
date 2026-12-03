@@ -7,23 +7,22 @@
 		<title>DB Connect</title>
 		<script>
 			// Pre-paint theme application — runs synchronously before any CSS/JS
-			// to eliminate the white flash on reload/launch.
+			// to eliminate the white flash on reload/launch. Atoms (DESIGN.md):
+			// dark = obsidian black canvas, light = warm paper.
 			(function () {
 				try {
 					var t = localStorage.getItem("db_connect_theme_v1");
 					if (t !== "light") {
 						// Default to dark when missing or "dark".
-						// Use the real dark --background oklch(0.215 0 0)
-						// so the splash crossfades into the app without a warm→cool hue shift.
 						document.documentElement.classList.add("dark");
-						document.documentElement.style.backgroundColor = "#15161A";
+						document.documentElement.style.backgroundColor = "#000000";
 					} else {
-						// Light canvas: --background oklch(1 0 0)
-						document.documentElement.style.backgroundColor = "#F5F5F6";
+						// Light canvas: warm paper --background
+						document.documentElement.style.backgroundColor = "#f6f1e6";
 					}
 				} catch (_) {
 					document.documentElement.classList.add("dark");
-					document.documentElement.style.backgroundColor = "#15161A";
+					document.documentElement.style.backgroundColor = "#000000";
 				}
 			})();
 		</script>
@@ -42,13 +41,13 @@
 				display: flex;
 				align-items: center;
 				justify-content: center;
-				background-color: #F5F5F6;
+				background-color: #f6f1e6;
 				transition: opacity 250ms ease-out;
 				opacity: 1;
 				pointer-events: auto;
 			}
 			html.dark #boot-splash {
-				background-color: #15161A;
+				background-color: #000000;
 			}
 			#boot-splash .boot-glow {
 				position: absolute;
@@ -57,27 +56,27 @@
 				border-radius: 50%;
 				background: radial-gradient(
 					circle,
-					rgba(120, 122, 130, 0.18) 0%,
-					rgba(120, 122, 130, 0) 65%
+					rgba(200, 173, 134, 0.22) 0%,
+					rgba(200, 173, 134, 0) 65%
 				);
 				animation: boot-glow 1.6s ease-in-out infinite;
 			}
 			html.dark #boot-splash .boot-glow {
 				background: radial-gradient(
 					circle,
-					rgba(200, 202, 210, 0.12) 0%,
-					rgba(200, 202, 210, 0) 65%
+					rgba(200, 173, 134, 0.16) 0%,
+					rgba(200, 173, 134, 0) 65%
 				);
 			}
 			#boot-splash .boot-logo {
 				position: relative;
 				width: 64px;
 				height: 64px;
-				color: #15161A;
+				color: #1c1812;
 				animation: boot-pulse 1.6s ease-in-out infinite;
 			}
 			html.dark #boot-splash .boot-logo {
-				color: #F2F2F3;
+				color: #fff7dd;
 			}
 			@keyframes boot-pulse {
 				0%,

@@ -18,8 +18,6 @@ export interface AppSettings {
   uiZoom: 100 | 110 | 125 | 140 | 150;
   editorDarkTheme: EditorThemeOption;
   editorLightTheme: EditorThemeOption;
-  uiFontFamily: string;
-  monoFontFamily: string;
   rowDensity: "compact" | "default" | "comfortable";
   queryTimeoutSecs: number;
   queryMaxSqlBytes: number;

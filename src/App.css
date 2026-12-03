@@ -4,139 +4,128 @@
 @custom-variant dark (&.dark, &:is(.dark *));
 
 /* ==========================================================================
- * COLOR SYSTEM — macOS (AppKit)
+ * COLOR SYSTEM — Atoms (DESIGN.md)
  *
- * Values are the real NSColor system + semantic colors, read out of AppKit on
- * macOS 26 rather than copied from a blog post. Two properties of Apple's
- * system are load-bearing and worth preserving:
+ * Obsidian monolith in candlelight: a near-black canvas where a single warm
+ * champagne accent cuts through the darkness. Pure black surfaces carry warm
+ * cream type; cards are the same black as the canvas, defined by 1px hairline
+ * borders — never shadows, glows, or fills. The only chromatic colors beyond
+ * champagne are the functional safety signals (env tags, destructive/warning/
+ * success) — PRODUCT.md requires those to stay AA-readable, so they keep their
+ * tuned values.
  *
- *   1. Labels and separators are ALPHA over the surface, not fixed greys.
- *      labelColor is black/white at 85%, separatorColor at ~10%. Compositing
- *      is what makes text sit *in* a surface instead of on top of it, and it
- *      keeps every surface (canvas, card, sidebar) automatically consistent.
- *
- *   2. Apple ships two reds/greens/oranges: a vivid FILL (systemRed #FF383C)
- *      and an accessible variant for text. We use the accessible ones, because
- *      systemRed as text on white is only 3.3:1 — and the env-safety signal is
- *      the one thing in this app that must never be hard to read.
- *
- * ONE DELIBERATE DEVIATION: Apple's secondaryLabelColor is 49.8% alpha, which
- * measures 3.95:1 on white — it FAILS WCAG AA for body text. PRODUCT.md commits
- * to AA. We use 56%, the lowest alpha that clears 4.5:1 on all three surfaces
- * (worst case: sidebar, 4.66:1). Faithful to the structure, honest about the bar.
+ * Light mode is the same system on warm paper: the canvas lifts to a cream
+ * surface, ink replaces cream, and the champagne accent darkens to hold AA as
+ * text. Same discipline — hairlines, no shadows, one accent.
  * ========================================================================== */
 
 :root {
-    /* Surfaces — the System Settings model: quiet canvas, cards lift, chrome recedes.
-       sidebar #E9E9EC  <  background #F6F6F8  <  card #FFFFFF */
-    --background: #F6F6F8;
-    --card: #FFFFFF;                    /* controlBackgroundColor */
-    --popover: #FFFFFF;
+    /* Surfaces — warm paper canvas, cards lift a step, chrome recedes. */
+    --background: #f6f1e6;              /* warm paper — page canvas */
+    --card: #fffdf7;                    /* card surface */
+    --popover: #fffdf7;
 
-    /* Labels — NSColor labelColor / secondaryLabelColor, composited */
-    --foreground: rgb(0 0 0 / 0.85);
-    --card-foreground: rgb(0 0 0 / 0.85);
-    --popover-foreground: rgb(0 0 0 / 0.85);
-    --secondary-foreground: rgb(0 0 0 / 0.85);
-    --accent-foreground: rgb(0 0 0 / 0.85);
-    --muted-foreground: rgb(0 0 0 / 0.56);   /* see deviation note above */
+    /* Labels — warm ink; muted is ink at 60%. */
+    --foreground: #1c1812;
+    --card-foreground: #1c1812;
+    --popover-foreground: #1c1812;
+    --secondary-foreground: #1c1812;
+    --accent-foreground: #1c1812;
+    --muted-foreground: rgb(28 24 18 / 0.60);
 
-    /* Interactive accent — NSColor controlAccentColor. Drives CTAs, selection,
-       links, focus rings and the live-connection dot. */
-    --primary: #007AFF;
-    --primary-foreground: #FFFFFF;
+    /* Interactive accent — dark champagne, AA as text on paper. Drives CTAs,
+       selection, links, focus rings and the live-connection dot. */
+    --primary: #7a5f33;
+    --primary-foreground: #fffdf7;
 
-    /* Fills — ALPHA, like Apple's systemFill family, for the same reason the
-       labels are alpha: a fill has to sit on the canvas, on a card, on the
-       sidebar rail and on a grid row, and those are at very different
-       lightnesses. One opaque value cannot land the same on all of them — it was
-       why dark mode's hover/active states didn't mirror light's. Composited,
-       each fill is a fixed perceptual step (~6 L* resting, ~9 L* hover) on
-       whatever it lands on, and light/dark mirror automatically. */
-    --secondary: rgb(0 0 0 / 0.06);
-    --muted: rgb(0 0 0 / 0.06);
-    --accent: rgb(0 0 0 / 0.10);        /* hover / active surface */
+    /* Fills — ink at low alpha; the accent hover is a champagne tint. */
+    --secondary: rgb(28 24 18 / 0.06);
+    --muted: rgb(28 24 18 / 0.06);
+    --accent: rgb(122 95 51 / 0.10);   /* hover / active surface */
 
-    /* Semantic — Apple's accessible (text-safe) system colors */
-    --destructive: #D70015;             /* systemRed, accessible */
+    /* Semantic — functional safety signals, light-tuned for AA (PRODUCT.md) */
+    --destructive: #D70015;
     --destructive-foreground: #FFFFFF;
-    --warning: #A05E00;                 /* darkened systemOrange, AA on white */
+    --warning: #A05E00;
     --warning-foreground: #FFFFFF;
-    --success: #1E7A34;                 /* systemGreen, accessible */
+    --success: #1E7A34;
     --success-foreground: #FFFFFF;
 
-    /* Hairlines — NSColor separatorColor (black @ ~10%) */
-    --border: rgb(0 0 0 / 0.10);
-    --input: rgb(0 0 0 / 0.16);
-    --ring: #007AFF;
+    /* Hairlines — warm ink at low alpha */
+    --border: rgb(28 24 18 / 0.12);
+    --input: rgb(28 24 18 / 0.20);
+    --ring: #7a5f33;
 
     /* Chrome rail — title bar + sidebar. Recessed below the canvas so content
-       and white cards read as lifted above it. */
-    --sidebar: #E9E9EC;
-    --sidebar-foreground: rgb(0 0 0 / 0.85);
-    --sidebar-primary: #007AFF;
-    --sidebar-primary-foreground: #FFFFFF;
-    --sidebar-accent: rgb(0 0 0 / 0.10);   /* row hover on the rail — same step as --accent */
-    --sidebar-accent-foreground: rgb(0 0 0 / 0.85);
-    --sidebar-border: rgb(0 0 0 / 0.09);
-    --sidebar-ring: #007AFF;
+       and cards read as lifted above it. */
+    --sidebar: #efe9db;
+    --sidebar-foreground: #1c1812;
+    --sidebar-primary: #7a5f33;
+    --sidebar-primary-foreground: #fffdf7;
+    --sidebar-accent: rgb(122 95 51 / 0.10);
+    --sidebar-accent-foreground: #1c1812;
+    --sidebar-border: rgb(28 24 18 / 0.10);
+    --sidebar-ring: #7a5f33;
 
-    /* NSColor selectedTextBackgroundColor */
-    --selection: #B3D7FF;
+    /* Selection — champagne tint, stronger on paper */
+    --selection: rgb(200 173 134 / 0.45);
 
-    /* Data-grid rows — NSColor.alternatingContentBackgroundColors, i.e. exactly
-       what NSTableView stripes with. The grid is this product's main surface, so
-       it gets first-class tokens rather than borrowing --card/--muted (which are
-       identical to each other in dark, so striping with them shows nothing). */
-    --row: #FFFFFF;
-    --row-alt: #F4F5F5;
+    /* Data-grid rows — warm paper striping */
+    --row: #fffdf7;
+    --row-alt: #f1ecdf;
 
-    --chart-1: oklch(0.828 0.111 230.318);
-    --chart-2: oklch(0.685 0.169 237.323);
-    --chart-3: oklch(0.588 0.158 241.966);
-    --chart-4: oklch(0.5 0.134 242.749);
-    --chart-5: oklch(0.443 0.11 240.79);
+    /* Charts — warm monochrome ramp (champagne → ink → ember). No saturated
+       hues beyond the accent, per DESIGN.md. */
+    --chart-1: #7a5f33;
+    --chart-2: #1c1812;
+    --chart-3: #c8ad86;
+    --chart-4: #a89f8f;
+    --chart-5: #6b5a3a;
 
-    --radius: 0.625rem;
+    --radius: 0.25rem;                  /* 4px — cards and buttons (DESIGN.md) */
 
-    /* ── Ambient env safety (DESIGN.md §7) ──
-       Apple's accessible red/amber/green. These are safety signals, so they are
-       held to AA as text, and are never colour-alone (always paired with a
-       PROD/STG/LCL badge). */
+    /* ── Ambient env safety (PRODUCT.md) ──
+       AA-readable red/amber/green, always paired with a PROD/STG/LCL badge.
+       These are safety signals, not decoration — they keep their tuned values
+       even though the design is otherwise monochrome. */
     --env-prod: #D70015;
     --env-staging: #A05E00;
     --env-local: #1E7A34;
 }
 
 /* ==========================================================================
- * DARK (darkAqua)
- * Elevation follows Apple's dark ladder: systemBackground #1C1C1E →
- * secondarySystemBackground #2C2C2E → tertiary #3A3A3C.
+ * DARK — Atoms (DESIGN.md)
+ * Obsidian monolith: pure black canvas, cream type, champagne accent. Cards
+ * are the same black as the canvas, defined by 1px hairline borders.
  * ========================================================================== */
 .dark {
-    --background: #1C1C1E;
-    --card: #2C2C2E;
-    --popover: #2C2C2E;
+    /* Surfaces — canvas and cards are the same obsidian black, separated by
+       hairlines (DESIGN.md: cards sit directly on the black canvas). */
+    --background: #000000;              /* obsidian black — page canvas */
+    --card: #000000;                    /* card surface — border-defined */
+    --popover: #000000;
 
-    --foreground: rgb(255 255 255 / 0.85);
-    --card-foreground: rgb(255 255 255 / 0.85);
-    --popover-foreground: rgb(255 255 255 / 0.85);
-    --secondary-foreground: rgb(255 255 255 / 0.85);
-    --accent-foreground: rgb(255 255 255 / 0.85);
-    --muted-foreground: rgb(255 255 255 / 0.55);   /* Apple's dark value already clears AA */
+    /* Labels — candlelight cream; muted is cream at 70% (DESIGN.md: secondary
+       text at 70% opacity). */
+    --foreground: #fff7dd;
+    --card-foreground: #fff7dd;
+    --popover-foreground: #fff7dd;
+    --secondary-foreground: #fff7dd;
+    --accent-foreground: #fff7dd;
+    --muted-foreground: rgb(255 247 221 / 0.70);
 
-    --primary: #0A84FF;                 /* systemBlue, dark */
-    --primary-foreground: #FFFFFF;
+    /* Interactive accent — champagne gold. Drives CTAs, selection, links,
+       focus rings and the live-connection dot. */
+    --primary: #c8ad86;
+    --primary-foreground: #000000;
 
-    /* Mirrors light exactly — see the note there. The old opaque values had
-       --muted and --secondary set to #2C2C2E, i.e. IDENTICAL to --card, so every
-       muted/secondary fill on a card was invisible in dark mode. */
-    --secondary: rgb(255 255 255 / 0.06);
-    --muted: rgb(255 255 255 / 0.06);
-    --accent: rgb(255 255 255 / 0.10);
+    /* Fills — ember ash at low alpha for secondary/muted surfaces; the accent
+       hover is a champagne tint so interactive rows read as brand-touched. */
+    --secondary: rgb(102 99 95 / 0.16);
+    --muted: rgb(102 99 95 / 0.16);
+    --accent: rgb(200 173 134 / 0.12);  /* hover / active surface */
 
-    /* Dark mode inverts the semantic pairing: the fill is the light tint and the
-       label is dark. White-on-red would be 2.6:1 here. */
+    /* Semantic — functional safety signals, dark-tuned for AA (PRODUCT.md) */
     --destructive: #FF6961;
     --destructive-foreground: #1C1C1E;
     --warning: #FF9F0A;
@@ -144,49 +133,84 @@
     --success: #30DB5B;
     --success-foreground: #1C1C1E;
 
-    --border: rgb(255 255 255 / 0.10);
-    --input: rgb(255 255 255 / 0.16);
-    --ring: #0A84FF;
+    /* Hairlines — candlelight cream at ~20% (DESIGN.md: 1px border at 20-30%)
+       so every surface is cut from the same material. */
+    --border: rgb(255 247 221 / 0.20);
+    --input: rgb(255 247 221 / 0.28);
+    --ring: #c8ad86;
 
-    --sidebar: #232325;
-    --sidebar-foreground: rgb(255 255 255 / 0.85);
-    --sidebar-primary: #0A84FF;
-    --sidebar-primary-foreground: #FFFFFF;
-    --sidebar-accent: rgb(255 255 255 / 0.10);
-    --sidebar-accent-foreground: rgb(255 255 255 / 0.85);
-    --sidebar-border: rgb(255 255 255 / 0.09);
-    --sidebar-ring: #0A84FF;
+    /* Chrome rail — title bar + sidebar. Recedes into the canvas, separated by
+       hairlines; a warm near-black keeps the rail distinguishable from the
+       pure-black data panes (DESIGN.md: muted surface for nav zones). */
+    --sidebar: #0d0c0a;
+    --sidebar-foreground: #fff7dd;
+    --sidebar-primary: #c8ad86;
+    --sidebar-primary-foreground: #000000;
+    --sidebar-accent: rgb(200 173 134 / 0.10);
+    --sidebar-accent-foreground: #fff7dd;
+    --sidebar-border: rgb(255 247 221 / 0.14);
+    --sidebar-ring: #c8ad86;
 
-    --selection: #3F638B;               /* selectedTextBackgroundColor, dark */
+    /* Selection — champagne tint */
+    --selection: rgb(200 173 134 / 0.30);
 
-    /* Apple's dark alternate row is white @ 4.7% over #1E1E1E; pre-composited
-       here so a selection tint can layer on top without double-compositing. */
-    --row: #1E1E1E;
-    --row-alt: #292929;
+    /* Data-grid rows — warm near-black striping on the black canvas */
+    --row: #000000;
+    --row-alt: #0e0d0b;
 
-    --chart-1: oklch(0.828 0.111 230.318);
-    --chart-2: oklch(0.685 0.169 237.323);
-    --chart-3: oklch(0.588 0.158 241.966);
-    --chart-4: oklch(0.5 0.134 242.749);
-    --chart-5: oklch(0.443 0.11 240.79);
+    /* Charts — warm monochrome ramp (champagne → cream → ember). No saturated
+       hues beyond the accent, per DESIGN.md. */
+    --chart-1: #c8ad86;
+    --chart-2: #fff7dd;
+    --chart-3: #8a7a5f;
+    --chart-4: #66635f;
+    --chart-5: #e8d5b0;
 
+    --radius: 0.25rem;                  /* 4px — cards and buttons (DESIGN.md) */
+
+    /* ── Ambient env safety (PRODUCT.md) ──
+       AA-readable red/amber/green, always paired with a PROD/STG/LCL badge.
+       These are safety signals, not decoration — they keep their dark-tuned
+       values even though the design is otherwise monochrome. */
     --env-prod: #FF6961;
     --env-staging: #FF9F0A;
     --env-local: #30DB5B;
 }
 
 @theme {
-    /* macOS shadows: floating surfaces only (menus, popovers, sheets). Panels
-       stay border-separated — Apple separates in-flow content with hairlines,
-       never elevation. */
-    --shadow-xs: 0 1px 1px rgb(0 0 0 / 0.04);
-    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.06), 0 0 0 0.5px rgb(0 0 0 / 0.04);
-    --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.10), 0 1px 3px rgb(0 0 0 / 0.06);
-    --shadow-lg: 0 12px 28px -6px rgb(0 0 0 / 0.16), 0 2px 6px rgb(0 0 0 / 0.08);
-    --shadow-xl: 0 24px 56px -12px rgb(0 0 0 / 0.24), 0 6px 16px -6px rgb(0 0 0 / 0.12);
+    /* Atoms design tokens (DESIGN.md) — usable as Tailwind utilities */
+    --color-champagne-gold: #c8ad86;
+    --color-candlelight-cream: #fff7dd;
+    --color-obsidian-black: #000000;
+    --color-ember-ash: #66635f;
 
-    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    /* Typography — Sora stands in for Switzer (product decision); the design's
+       scale tokens are exposed for headings/captions. */
+    --font-sans: "Sora Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, "Cascadia Code", Consolas, monospace;
+
+    /* Typography — scale (DESIGN.md) */
+    --text-caption: 10px;
+    --leading-caption: 1.2;
+    --tracking-caption: 0.18px;
+    --text-body: 14px;
+    --leading-body: 1.4;
+    --text-heading: 44px;
+    --leading-heading: 1.13;
+    --tracking-heading: -1.85px;
+
+    /* Radius — 4px rectangles, 100px tags/pills (DESIGN.md) */
+    --radius-tags: 100px;
+    --radius-cards: 4px;
+    --radius-buttons: 4px;
+
+    /* Elevation — none. Surfaces are defined by hairline borders only
+       (DESIGN.md: no shadows, glows, or blur for elevation). */
+    --shadow-xs: 0 0 0 0 transparent;
+    --shadow-sm: 0 0 0 0 transparent;
+    --shadow-md: 0 0 0 0 transparent;
+    --shadow-lg: 0 0 0 0 transparent;
+    --shadow-xl: 0 0 0 0 transparent;
 
     /* Apple eases out; it never bounces. */
     --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
@@ -231,12 +255,12 @@
     --color-sidebar-ring: var(--sidebar-ring);
     --color-row: var(--row);
     --color-row-alt: var(--row-alt);
-    /* Stepped radius (shadcn formula). macOS: controls stay crisp (6-8px),
-       containers soften (10-14px). */
-    --radius-sm: calc(var(--radius) - 4px);
-    --radius-md: calc(var(--radius) - 2px);
-    --radius-lg: var(--radius);
-    --radius-xl: calc(var(--radius) + 4px);
+    /* Radius — 4px rectangles, 100px tags/pills (DESIGN.md). Fixed values so
+       buttons (md) and cards (lg) both land on 4px. */
+    --radius-sm: 2px;
+    --radius-md: 4px;
+    --radius-lg: 4px;
+    --radius-xl: 8px;
     --color-env-prod: var(--env-prod);
     --color-env-staging: var(--env-staging);
     --color-env-local: var(--env-local);
@@ -350,12 +374,11 @@ html[data-vibrancy="true"] .chrome-vibrant {
 }
 
 @layer utilities {
-    /* Frosted floating surface — menus, popovers, command palette. Apple uses
-       material for things that float ABOVE the app, never for in-flow panels. */
+    /* Floating surfaces — solid black with a cream hairline. DESIGN.md: no
+       blur/glow for elevation; surfaces are defined by borders only. */
     .surface-menu {
-        background-color: color-mix(in srgb, var(--popover) 80%, transparent);
-        backdrop-filter: saturate(180%) blur(20px);
-        -webkit-backdrop-filter: saturate(180%) blur(20px);
+        background-color: var(--popover);
+        border: 1px solid var(--border);
     }
 
     /* Hairline that survives fractional scaling on Retina. */
@@ -422,19 +445,19 @@ html[data-vibrancy="true"] .chrome-vibrant {
 }
 
 /* Increase Contrast (macOS accessibility setting) — firm up the hairlines and
-   push the secondary label further toward the ink end. */
+   push the secondary label toward full ink/cream. */
 @media (prefers-contrast: more) {
     :root {
-        --border: rgb(0 0 0 / 0.24);
-        --input: rgb(0 0 0 / 0.36);
-        --muted-foreground: rgb(0 0 0 / 0.72);
-        --sidebar-border: rgb(0 0 0 / 0.22);
+        --border: rgb(28 24 18 / 0.24);
+        --input: rgb(28 24 18 / 0.36);
+        --muted-foreground: rgb(28 24 18 / 0.80);
+        --sidebar-border: rgb(28 24 18 / 0.22);
     }
 
     .dark {
-        --border: rgb(255 255 255 / 0.26);
-        --input: rgb(255 255 255 / 0.38);
-        --muted-foreground: rgb(255 255 255 / 0.78);
-        --sidebar-border: rgb(255 255 255 / 0.24);
+        --border: rgb(255 247 221 / 0.34);
+        --input: rgb(255 247 221 / 0.42);
+        --muted-foreground: rgb(255 247 221 / 0.85);
+        --sidebar-border: rgb(255 247 221 / 0.30);
     }
 }

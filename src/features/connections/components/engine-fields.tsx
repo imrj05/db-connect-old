@@ -1,5 +1,4 @@
 import { Eye, EyeOff } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ControlLabel } from "@/components/ui/control-label";
@@ -19,16 +18,8 @@ export function EngineFields({
 	const isSshTunnelEnabled = !!formData.sshEnabled;
 
 	return (
-		<AnimatePresence mode="wait">
-			<motion.div
-				key={formData.type}
-				initial={{ opacity: 0, y: 6 }}
-				animate={{ opacity: 1, y: 0 }}
-				exit={{ opacity: 0, y: -6 }}
-				transition={{ duration: 0.15 }}
-				className="flex flex-col gap-3"
-			>
-				<div className="flex flex-col gap-3">
+		<div className="flex flex-col gap-3">
+			<div className="flex flex-col gap-3">
 					{/* Host + Port */}
 					<div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_108px]">
 						<div>
@@ -91,6 +82,7 @@ export function EngineFields({
 									variant="ghost"
 									size="icon-xs"
 									onClick={onTogglePassword}
+									aria-label={showPassword ? "Hide password" : "Show password"}
 									className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-sm text-muted-foreground hover:text-foreground/80"
 								>
 									{showPassword ? <EyeOff size={13} /> : <Eye size={13} />}
@@ -112,7 +104,6 @@ export function EngineFields({
 						/>
 					</div>
 				</div>
-			</motion.div>
-		</AnimatePresence>
+			</div>
 	);
 }

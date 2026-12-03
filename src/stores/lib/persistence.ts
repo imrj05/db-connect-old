@@ -7,7 +7,6 @@ import type {
   WorkspaceSnapshot,
 } from "@/types";
 import { tauriApi } from "@/lib/tauri-api";
-import { DB_FONT_SANS, DB_FONT_MONO } from "@/lib/fonts";
 import type { AppSettings, LayoutState, RecentTable } from "../types";
 
 // Legacy localStorage keys — kept only for one-time migration
@@ -28,8 +27,6 @@ export const DEFAULT_SETTINGS: AppSettings = {
   uiZoom: 125,
   editorDarkTheme: "dark-one-dark",
   editorLightTheme: "light-github",
-  uiFontFamily: DB_FONT_SANS,
-  monoFontFamily: DB_FONT_MONO,
   rowDensity: "default",
   queryTimeoutSecs: 30,
   queryMaxSqlBytes: 1_048_576,

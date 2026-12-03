@@ -1,306 +1,295 @@
-# Design System: DB Connect
+# Atoms — Style Reference
+> obsidian monolith in candlelight — a near-black canvas where a single warm champagne accent cuts like a blade through the darkness
 
-## 1. Visual Theme & Atmosphere
+**Theme:** dark
 
-DB Connect is a database client built for clarity and focus. The visual system is guided by a single principle: **comfortable precision**. Every surface, every color, every typographic decision is chosen to reduce cognitive overhead while keeping data front and center.
+Atoms operates in a near-total monochrome discipline: pure black canvases carry warm cream type and a single champagne accent. The system avoids color as decoration and instead uses a tight chromatic scale — cream for text, gold for emphasis, black for depth — to create an atmosphere of industrial precision, like machined titanium under tungsten light. Layout is compact, typographic, and grid-driven: large geometric logo marks, centered headline stacks, and dark bordered cards that hold company information with minimal chrome. Components are flat, low-contrast, and rely on hairline borders rather than shadows for definition. Motion is implied through structure rather than animation; every element reads as placed, not animated.
 
-The design language is **macOS-native**, and literally so: the palette is the real AppKit `NSColor` system — system + semantic colors read out of the OS, not approximated. The interface uses the platform's system fonts (SF Pro for UI, SF Mono for data) with a single **blue interactive accent** (`--primary` = `controlAccentColor`, `#007AFF`) that drives CTAs, selection/active tints, links, focus rings, and the live-connection dot. The title bar and sidebar form a single solid **chrome rail** (`--sidebar`), recessed below the canvas so content and white cards read as lifted above it. Floating surfaces (menus, popovers, dialogs) are frosted — translucent with backdrop blur over an `NSVisualEffectView` vibrancy layer; content panes stay opaque. In-flow panels remain flat and are separated by hairline borders — Apple separates in-flow content with hairlines, never elevation. Beyond the blue accent, **the only saturated colors are the safety tags** (§2.2, §7) — green/amber/red — so a warm/danger hue always means an environment or status signal.
+## Tokens — Colors
 
-**Density:** 6/10 (Comfortable Data). Row height is 32px. Panels breathe. Data is legible without crowding.
-**Variance:** 3/10 (Predictably Structured). Consistent grid alignment across all panels and controls.
-**Motion:** 2/10 (Static Restrained). State transitions are instant or near-instant. No animation for its own sake.
+| Name | Value | Token | Role |
+|------|-------|-------|------|
+| Champagne Gold | `#c8ad86` | `--color-champagne-gold` | Accent headings, category tags, decorative borders — the only chromatic color in the system, used sparingly to mark emphasis and brand-bearing elements |
+| Candlelight Cream | `#fff7dd` | `--color-candlelight-cream` | Primary text, hairline borders, icon strokes — warm off-white reads softer than pure white against the black canvas |
+| Obsidian Black | `#000000` | `--color-obsidian-black` | Page canvas, card surfaces, image backgrounds — absolute black dominates the visual field |
+| Ember Ash | `#66635f` | `--color-ember-ash` | Muted surface variation, secondary backgrounds, low-emphasis fills |
 
-**The Ambient Safety System:** Environment-specific badges signal which database the user is connected to at all times. Red means Production. Amber means Staging. Green means Local. The signal runs through env badges, CTA buttons, and confirmation dialogs, which all adopt the active environment's color when the stakes are real.
+## Tokens — Typography
 
-> **Removed by request:** the persistent 2px window top border that used to carry this signal. The environment cue now rests entirely on the title-bar badge. This is a deliberate weakening of the peripheral prod warning — the badge is a chip, not something in the corner of your eye while you type `DELETE`. If prod accidents ever happen, restoring the border is the first thing to reach for.
+### Switzer — Primary typeface for all headings, body, and navigation — a geometric sans with unusually tight tracking on display sizes (-0.042em at 44px) that creates a precision-engineered feel. Weight 400 for body, 500 for labels and tags. The negative letter-spacing on the 44px headline tightens the word shapes into compact, machined forms. · `--font-switzer`
+- **Substitute:** Inter, General Sans, Satoshi
+- **Weights:** 400, 500
+- **Sizes:** 10px, 12px, 14px, 16px, 44px
+- **Line height:** 1.00–1.13
+- **Letter spacing:** -1.85px at 44px, -0.5px at 16px, 0.18px at 10px
+- **Role:** Primary typeface for all headings, body, and navigation — a geometric sans with unusually tight tracking on display sizes (-0.042em at 44px) that creates a precision-engineered feel. Weight 400 for body, 500 for labels and tags. The negative letter-spacing on the 44px headline tightens the word shapes into compact, machined forms.
 
----
-
-## 2. Color Palette & Roles
-
-All colors are expressed in the **standard shadcn token vocabulary** — there is no app-specific color layer beyond `--success`/`--warning`, the env-safety tokens (§7), and `--selection`. The values are the real macOS system colors, read from AppKit rather than eyeballed.
-
-Two properties of Apple's system are load-bearing and must be preserved when editing tokens:
-
-1. **Labels and separators are alpha over the surface, not fixed greys.** `labelColor` is black/white at 85%; `separatorColor` at ~10%. Compositing is what makes text sit *in* a surface rather than on it, and it keeps every surface (canvas, card, sidebar) automatically consistent — change a surface and the labels still land correctly.
-2. **Apple ships two variants of each hue:** a vivid *fill* (`systemRed` `#FF383C`) and an accessible variant for text. We use the accessible ones, because `systemRed` as text on white measures only 3.3:1 — and the env-safety signal is the one thing in this app that must never be hard to read.
-
-> **One deliberate deviation from Apple.** `secondaryLabelColor` is 49.8% alpha, which measures **3.95:1** on white — it *fails* WCAG AA for body text. PRODUCT.md commits to AA, so `--muted-foreground` uses **56%**, the lowest alpha that clears 4.5:1 on all three light surfaces (worst case: the sidebar rail, 4.66:1). Faithful to the structure; honest about the bar.
-
-### 2.1 Light (aqua)
-
-| Token | Value | NSColor source | Role |
-|-------|-------|----------------|------|
-| `--background` | `#F6F6F8` | window canvas | Base canvas |
-| `--sidebar` | `#E9E9EC` | sidebar material | Title bar + sidebar chrome (recessed rail) |
-| `--card` / `--popover` | `#FFFFFF` | `controlBackgroundColor` | Cards, panels, menus |
-| `--muted` / `--secondary` | `rgb(0 0 0 / .06)` | `systemFill` family | Resting fills |
-| `--accent` / `--sidebar-accent` | `rgb(0 0 0 / .10)` | `systemFill` family | Hover / active surface |
-| `--foreground` | `rgb(0 0 0 / .85)` | `labelColor` | Primary text, data values |
-| `--muted-foreground` | `rgb(0 0 0 / .56)` | `secondaryLabelColor`* | Labels, column headers, placeholders |
-| `--border` | `rgb(0 0 0 / .10)` | `separatorColor` | Hairlines |
-| `--input` | `rgb(0 0 0 / .16)` | — | Control / field outlines |
-| `--primary` / `--ring` | `#007AFF` | `controlAccentColor` | CTAs, selection, active, focus, links |
-| `--selection` | `#B3D7FF` | `selectedTextBackgroundColor` | Text selection |
-
-\* nudged from Apple's 49.8% to 56% for AA — see the deviation note above.
-
-**Fills are alpha, not opaque — and this is load-bearing.** A fill has to sit on the
-canvas, on a card, on the sidebar rail and on a grid row, and in dark those are at
-very different lightnesses (`#1C1C1E`, `#2C2C2E`, `#232325`, `#1E1E1E`). A single
-opaque value cannot land the same on all of them: the old `--muted`/`--secondary`
-were `#2C2C2E`, *identical to `--card`*, so every muted fill on a card was invisible
-in dark mode, and hover states did not mirror light's. Composited, each fill is a
-fixed perceptual step on whatever surface it lands on:
-
-| | resting (6%) | hover / active (10%) |
-|---|---|---|
-| Light | ≈ −5 L* | ≈ −9 L* |
-| Dark | ≈ +6 L* | ≈ +10 L* |
-
-If you ever replace these with hex values, dark mode's interaction states will
-silently drift away from light's again.
-
-### 2.2 Dark (darkAqua)
-
-Elevation follows Apple's dark ladder: `systemBackground #1C1C1E` → `secondarySystemBackground #2C2C2E` → `tertiary #3A3A3C`.
-
-| Token | Value | NSColor source | Role |
-|-------|-------|----------------|------|
-| `--background` | `#1C1C1E` | `windowBackgroundColor` | Base canvas |
-| `--sidebar` | `#232325` | — | Chrome rail |
-| `--card` / `--popover` | `#2C2C2E` | secondary system bg | Cards, panels, menus |
-| `--muted` / `--secondary` | `rgb(255 255 255 / .06)` | `systemFill` family | Resting fills |
-| `--accent` / `--sidebar-accent` | `rgb(255 255 255 / .10)` | `systemFill` family | Hover / active surface |
-| `--foreground` | `rgb(255 255 255 / .85)` | `labelColor` | Primary text |
-| `--muted-foreground` | `rgb(255 255 255 / .55)` | `secondaryLabelColor` | Labels (already clears AA) |
-| `--border` | `rgb(255 255 255 / .10)` | `separatorColor` | Hairlines |
-| `--primary` / `--ring` | `#0A84FF` | `systemBlue` (dark) | CTAs, selection, focus |
-| `--selection` | `#3F638B` | `selectedTextBackgroundColor` | Text selection |
-
-### 2.3 Data-grid rows
-
-The grid is the product's main surface, so it gets first-class tokens rather than
-borrowing `--card`/`--muted` — which are *identical* in dark mode, so striping
-with them showed nothing at all. Values are `NSColor.alternatingContentBackgroundColors`,
-i.e. exactly what `NSTableView` stripes with.
-
-| Token | Light | Dark | Role |
-|-------|-------|------|------|
-| `--row` | `#FFFFFF` | `#1E1E1E` | Even rows, grid canvas |
-| `--row-alt` | `#F4F5F5` | `#292929` | Odd rows |
-
-Apple's dark alternate is white @ 4.7% over `#1E1E1E`; it is pre-composited here
-so a selection tint can layer on top without double-compositing.
-
-Row selection is `bg-primary/15` plus an **inset** 2px leading bar. It must stay
-inset: a real `border-l-2` on only the selected row shifts every cell 2px right
-as the user arrows down the grid.
-
-**The grid always fills its pane.** A ResizeObserver measures the viewport, and:
-- horizontal slack is handed to the **last column**, never a filler column — every
-  other column keeps the exact width the user dragged it to;
-- vertical slack becomes inert **filler rows** that continue the stripe parity, so
-  the grid doesn't stop dead at the last record.
-
-Both fall to zero when the data overflows the pane, at which point it just scrolls.
-
-### 2.4 Environmental Safety Accents
-
-The only saturated colors in the system. Apple's **accessible** red/amber/green, held to AA as text because they carry the safety signal.
-
-| Token | Light / Dark | CSS Var | Role |
-|-------|--------------|---------|------|
-| **Prod Red** | `#D70015` / `#FF6961` | `--env-prod` / `--destructive` | Production badge, destructive CTAs |
-| **Staging Amber** | `#A05E00` / `#FF9F0A` | `--env-staging` / `--warning` | Staging badge, pending edits |
-| **Local Green** | `#1E7A34` / `#30DB5B` | `--env-local` / `--success` | Local badge, success states |
-
-`--destructive`, `--warning` and `--success` carry the same three safety hues, so safety and general UI semantics stay in lockstep. The blue accent is reserved for interaction; a warm hue always signals an environment or status.
-
-In **dark mode the semantic pairing inverts**: the fill is the light tint and the label is dark (`--destructive-foreground: #1C1C1E`). White on `#FF6961` would be 2.6:1.
-
-**Environmental CTA Rule:** The primary action button always inherits the active environment color.
-
-### 2.3 SQL Syntax Highlighting
-
-SQL syntax colors in the editor come from the user-selected CodeMirror theme (Editor → Syntax highlighting settings, one theme per appearance mode). They are intentionally not driven by app tokens. The Ambient Safety semantics (destructive red, modifying amber) still apply outside the editor — in confirmation dialogs, badges, and CTAs — via `--env-prod` / `--env-staging` / `--env-local`.
-
----
-
-## 3. Typography Rules
-
-### Font Families
-
-| Role | Font | CSS Variable | Stack |
-|------|------|-------------|-------|
-| **UI / Interface** | System (SF Pro on macOS) | `--font-sans` | `-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif` |
-| **Data / Code / SQL** | System Mono (SF Mono on macOS) | `--font-mono` | `ui-monospace, "SF Mono", Menlo, Monaco, "Cascadia Code", monospace` |
-
-Fonts remain user-selectable (Settings → Fonts); the settings apply at runtime by overriding `--font-sans` / `--font-mono` on the root element. The defaults above are the platform's native UI fonts.
+### system-ui sans-serif — Fallback / system rendering for micro-UI and link text · `--font-system-ui-sans-serif`
+- **Weights:** 400
+- **Sizes:** 12px
+- **Line height:** 1.20
+- **Role:** Fallback / system rendering for micro-UI and link text
 
 ### Type Scale
 
-| Role | Size | Weight | Letter Spacing | Use |
-|------|------|--------|----------------|-----|
-| **Page Title** | 22–28px | 600 | -0.01em | Screen headings |
-| **Section Label** | 11px | 600 | 0.06em | Section headers — uppercase |
-| **Body / Form Label** | 13–14px | 500 | 0 | Nav items, modal body text |
-| **Small Metadata** | 11–12px | 400 | 0 | Connection subtext, timestamps |
-| **Data / Table Cell** | 13px | 400 | 0 | All table cell content — mono |
-| **Code / SQL** | 13px | 400 | 0 | SQL editor, code blocks — mono |
-| **Env Badge** | 9–10px | 700 | 0.10em | "PROD", "STG", "LCL" — uppercase |
-| **Table Header** | 11px | 600 | 0.06em | Column headers — uppercase |
-| **Button** | 12–13px | 500–600 | 0 | Button labels |
+| Role | Size | Line Height | Letter Spacing | Token |
+|------|------|-------------|----------------|-------|
+| caption | 10px | 1.2 | 0.18px | `--text-caption` |
+| body | 14px | 1.4 | — | `--text-body` |
+| heading | 44px | 1.13 | -1.85px | `--text-heading` |
 
-### Typography Principles
+## Tokens — Spacing & Shapes
 
-- **Data is always monospace.** Any value that a user typed, queried, or came from a database renders in the mono stack — connection strings, query text, cell values, timestamps.
-- **Hierarchy via weight, not size.** A 13px connection name (weight 500) and its host:port (weight 400 + muted color) create clear hierarchy without size difference.
-- **Section labels use modest uppercase.** `letter-spacing: 0.06em` — readable, not aggressive.
-- **Sentence case everywhere else.** Buttons, settings rows, empty states — sentence case, not title case.
+**Density:** compact
 
----
+### Spacing Scale
 
-## 4. Component Specifications
+| Name | Value | Token |
+|------|-------|-------|
+| 4 | 4px | `--spacing-4` |
+| 6 | 6px | `--spacing-6` |
+| 8 | 8px | `--spacing-8` |
+| 10 | 10px | `--spacing-10` |
+| 16 | 16px | `--spacing-16` |
+| 20 | 20px | `--spacing-20` |
+| 24 | 24px | `--spacing-24` |
+| 36 | 36px | `--spacing-36` |
+| 40 | 40px | `--spacing-40` |
+| 44 | 44px | `--spacing-44` |
+| 48 | 48px | `--spacing-48` |
+| 56 | 56px | `--spacing-56` |
+| 60 | 60px | `--spacing-60` |
+| 80 | 80px | `--spacing-80` |
 
-### 4.1 Buttons
+### Border Radius
 
-**Primary Action (Blue accent)**
-- Background: `--primary` (`#007AFF` light / `#0A84FF` dark)
-- Text: `--primary-foreground` (white)
-- 12–13px, weight 500–600, padding `6px 14px`, `rounded-md`
-- Hover: `brightness(1.08)`
+| Element | Value |
+|---------|-------|
+| tags | 100px |
+| cards | 4px |
+| buttons | 4px |
 
-**Destructive Action (System Red)**
-- Background: `--destructive`
-- Text: white, `rounded-md`
-- Use: "Connect to Prod →", "Execute (prod)", confirm destructive dialogs
+### Layout
 
-**Ghost / Secondary**
-- Background: transparent; text `--muted-foreground`
-- Border: `1px solid var(--border)`; hover `--accent` fill; `rounded-md`
+- **Page max-width:** 1200px
+- **Section gap:** 80px
+- **Card padding:** 32px
+- **Element gap:** 8-16px
 
-**Icon Button**
-- 24–28px square, `rounded-md`
-- No visible border at rest, `--accent` fill on hover
+## Components
 
-### 4.2 Radius Scale
+### Hero Logo Mosaic
+**Role:** Full-bleed brand mark
 
-Stepped scale derived from `--radius: 0.625rem` (10px) via the shadcn formula (`sm = −4px`, `md = −2px`, `lg = base`, `xl = +4px`). Small controls stay crisp; containers get progressively softer, matching macOS control geometry.
+Large geometric/pixelated logo mark centered in the viewport, composed of square tile elements in #c8ad86 with a slightly desaturated, metallic texture. Occupies roughly 40% of the hero viewport height. No background — sits directly on black canvas.
 
-| Utility | Value | Use |
-|---------|-------|-----|
-| `rounded-sm` | 6px | Badges, chips, env badges, small controls |
-| `rounded-md` | 8px | Buttons, inputs, menu items, tabs |
-| `rounded-lg` / `var(--radius)` | 10px | Toolbars, icon buttons, popovers |
-| `rounded-xl` | 14px | Cards, dialogs, command palette |
+### Hero Headline
+**Role:** Primary statement type
 
-### 4.3 Tabs
+44px Switzer weight 400, color #fff7dd, letter-spacing -1.85px, line-height 1.13. Center-aligned, max-width ~600px. Sentence flows across 3 lines with natural breaks. No color emphasis on individual words.
 
-- **Container:** translucent toolbar strip (`bg-sidebar/95`), `border-b` hairline
-- **Inactive tab:** transparent bg, `text-foreground/60`, `border border-transparent`
-- **Active tab:** `bg-muted`, `text-foreground`, hairline border
-- **Tab height:** 32px (`h-8`)
+### Ghost Text Link
+**Role:** Navigation cue to secondary content
 
-### 4.4 Sidebar (macOS source list)
+Small body-sm text in #fff7dd with an inline arrow glyph (→). No underline, no button chrome. Hover state shifts to #c8ad86. 12px Switzer 400.
 
-- Background: `--sidebar` — translucent; native vibrancy shows through on macOS/Windows (opaque fallback elsewhere)
-- Right border: `1px solid var(--border)` hairline
-- Item hover: `--sidebar-accent`; item active: `bg-primary/15` tinted selection
-- Section label: 11px, weight 600, `0.06em` tracking, uppercase, muted
-- Tree indent: 16px per level; rows 24–28px
+### Top Navigation Bar
+**Role:** Global site navigation
 
-### 4.5 Table Grid
+Full-width black bar with 36px vertical padding, 40px horizontal padding. Left:
 
-- **Header row:** `--card`, 11px uppercase, `--muted-foreground`, hairline `border-b`
-- **Data row height:** 32px
-- **Alternate rows:** `bg-muted/40` striping
-- **Selected row:** `bg-primary/15` + left edge indicator
-- **Selected cell:** `bg-primary/15` + `ring-1 ring-primary/60`
-- **Pending edit cell:** `bg-warning/10` + `ring-1 ring-warning/60`
-- **Cell text:** mono 13px, `--foreground`
-- **NULL cell:** `--muted-foreground`, italic style
+### Company Card
+**Role:** Portfolio/company grid item
 
-### 4.6 Status Bar
+3-column grid card on #000000 background with 1px border in #fff7dd at ~20% opacity (or #c8ad86). 4px border-radius. Padding 32px. Contains: logo area (centered, ~120px tall), company name (14px Switzer 500 #fff7dd), category tag (pill), description (12px #fff7dd 70% opacity), footer links row separated by 2px gaps.
 
-- Background: `--card`; top hairline border; height 28px (`h-7`)
-- Text: 11px, monospace, `--muted-foreground`
-- Connection dot: 7px circle, `text-primary` + `animate-pulse` when connected
+### Category Tag Pill
+**Role:** Industry/sector label
 
-### 4.7 Dialogs & Modals
+100px border-radius (fully rounded). 1px border in #c8ad86, transparent fill. Text: 10px Switzer 500, color #c8ad86, letter-spacing 0.18px. Padding 4px 10px. Renders as outlined pill.
 
-| Size | Use |
-|------|-----|
-| `sm` | Confirmation dialogs, destructive confirms |
-| `md` | Forms, connection editor, settings rows |
-| `lg` | Settings page, workspace dialogs, import flows |
+### Company Logo Tile
+**Role:** Brand mark display within card
 
-- Background: `--popover`; menus/popovers frost at `bg-popover/70` + `backdrop-blur-2xl`
-- `rounded-xl`, `shadow-xl`, hairline ring (`ring-1 ring-foreground/10`)
+Large area (full card width, ~200px tall) with centered logo. Logo rendered in #fff7dd or #c8ad86. No background fill — logo floats on card surface.
 
----
+### Card Footer Link Row
+**Role:** External resource links
 
-## 5. Surface Hierarchy
+Horizontal row of links (
 
-Surfaces step in lightness as they stack upward, using the standard shadcn ladder directly:
+### Section Header
+**Role:** Content section title
 
+Large Switzer heading, left-aligned, color #fff7dd. Often overlaps with sticky nav on scroll — uses blend or z-index layering.
+
+### Arrow Glyph
+**Role:** Directional/link indicator
+
+Simple rightward arrow (→) rendered inline with text. 12-14px, inherits text color. Used on ghost links and card footer links.
+
+## Do's and Don'ts
+
+### Do
+- Use #fff7dd for all primary text and hairline borders on black surfaces
+- Reserve #c8ad86 exclusively for category tags, accent headings, and decorative borders — never as a full-surface fill
+- Apply Switzer with tight negative letter-spacing on all display sizes: -1.85px at 44px, -0.13px at 16px
+- Set border-radius to 4px on cards and buttons, 100px on tags and pills only
+- Separate cards and sections with 1px hairline borders, never with shadows or background fills
+- Keep vertical rhythm tight: 8-16px between related elements, 80px between major sections
+- Render all icons and arrows in #fff7dd or #c8ad86 — never introduce additional colors
+
+### Don't
+- Do not use shadows, glows, or blur effects for elevation — define surfaces with borders only
+- Do not introduce saturated colors beyond the champagne accent — no blues, greens, or reds
+- Do not use pure white (#ffffff) for text — #fff7dd is warmer and on-brand
+- Do not add background fills to cards or sections — they sit directly on the black canvas
+- Do not use large border-radius values on cards (no 12px, 16px, 24px) — stay at 4px max for rectangles
+- Do not apply letter-spacing to body text — keep tracking tight only on 16px+ sizes
+- Do not animate color, position, or scale on load — the system is static and placed, not kinetic
+
+## Surfaces
+
+| Level | Name | Value | Purpose |
+|-------|------|-------|---------|
+| 0 | Canvas | `#000000` | Full-bleed page background |
+| 1 | Card | `#000000` | Company card surface — same as canvas, defined by 1px hairline border |
+| 2 | Muted Surface | `#66635f` | Subtle background variation for nav or secondary zones |
+
+## Elevation
+
+Elevation is achieved through hairline borders and value contrast, never through shadows. Cards sit on the same black canvas, separated only by 1px borders in #fff7dd or #c8ad86. This flat, shadowless approach reinforces the precision-machined, industrial aesthetic — surfaces feel cut from the same material, not stacked.
+
+## Imagery
+
+Imagery is minimal and structural rather than photographic. The hero features a large geometric/pixelated logo mark composed of square tiles in a metallic champagne tone with subtle texture, functioning as a brand artifact rather than illustration. Company cards contain flat logo marks (wordmarks, monograms, symbol logos) rendered in #fff7dd or #c8ad86 on the card surface. No photography, no lifestyle imagery, no product renders. The visual language is closer to a brand identity guideline than a marketing page — every visual element is logo, type, or geometric form.
+
+## Layout
+
+Full-bleed dark canvas with centered, max-width 1200px content zones. The hero is a vertical stack: large geometric logo mark, followed by a centered 3-line headline at 44px, followed by a single ghost text link. Navigation is a fixed top bar with the wordmark left and 3 links right. The companies section is a 3-column card grid with consistent card dimensions, each card containing a logo area, name, category tag, description, and external links. Vertical spacing between sections is generous (80px) while spacing within cards is compact (8-16px). Content is always centered or left-aligned — no asymmetric or overlapping layouts.
+
+## Agent Prompt Guide
+
+## Quick Color Reference\n- Background: #000000\n- Primary text: #fff7dd\n- Accent / emphasis: #c8ad86\n- Muted surface: #66635f\n- Border: #fff7dd at 20-30% opacity, or #c8ad86 for accent borders\n- primary action: no distinct CTA color
+
+## Similar Brands
+
+- **Figure AI** — Same near-monochrome dark aesthetic with single warm accent and tight geometric typography for a physical AI/robotics brand
+- **Physical Intelligence** — Identical restraint — black canvas, cream type, no decorative imagery, structural logo-forward hero
+- **Rivian (early site)** — Premium industrial brand language: absolute black backgrounds, warm off-white text, hairline borders, no shadows
+- **VanMoof** — Compact typographic system on dark canvas with single accent and centered headline stacks
+- **Nothing (nothing.tech)** — Geometric logo-as-hero treatment and dot-matrix / tile-based visual identity on pure black
+
+## Quick Start
+
+### CSS Custom Properties
+
+```css
+:root {
+  /* Colors */
+  --color-champagne-gold: #c8ad86;
+  --color-candlelight-cream: #fff7dd;
+  --color-obsidian-black: #000000;
+  --color-ember-ash: #66635f;
+
+  /* Typography — Font Families */
+  --font-switzer: 'Switzer', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-system-ui-sans-serif: 'system-ui sans-serif', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Typography — Scale */
+  --text-caption: 10px;
+  --leading-caption: 1.2;
+  --tracking-caption: 0.18px;
+  --text-body: 14px;
+  --leading-body: 1.4;
+  --text-heading: 44px;
+  --leading-heading: 1.13;
+  --tracking-heading: -1.85px;
+
+  /* Typography — Weights */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+
+  /* Spacing */
+  --spacing-4: 4px;
+  --spacing-6: 6px;
+  --spacing-8: 8px;
+  --spacing-10: 10px;
+  --spacing-16: 16px;
+  --spacing-20: 20px;
+  --spacing-24: 24px;
+  --spacing-36: 36px;
+  --spacing-40: 40px;
+  --spacing-44: 44px;
+  --spacing-48: 48px;
+  --spacing-56: 56px;
+  --spacing-60: 60px;
+  --spacing-80: 80px;
+
+  /* Layout */
+  --page-max-width: 1200px;
+  --section-gap: 80px;
+  --card-padding: 32px;
+  --element-gap: 8-16px;
+
+  /* Border Radius */
+  --radius-md: 4px;
+  --radius-full: 100px;
+
+  /* Named Radii */
+  --radius-tags: 100px;
+  --radius-cards: 4px;
+  --radius-buttons: 4px;
+
+  /* Surfaces */
+  --surface-canvas: #000000;
+  --surface-card: #000000;
+  --surface-muted-surface: #66635f;
+}
 ```
---background   canvas, content panes        deepest
---sidebar      sidebar (translucent, vibrancy behind)
---card         cards, grid chrome, status bar
---popover      menus, popovers, dialogs     highest
---muted        muted fills, striping
---accent       hover fills
+
+### Tailwind v4
+
+```css
+@theme {
+  /* Colors */
+  --color-champagne-gold: #c8ad86;
+  --color-candlelight-cream: #fff7dd;
+  --color-obsidian-black: #000000;
+  --color-ember-ash: #66635f;
+
+  /* Typography */
+  --font-switzer: 'Switzer', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-system-ui-sans-serif: 'system-ui sans-serif', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Typography — Scale */
+  --text-caption: 10px;
+  --leading-caption: 1.2;
+  --tracking-caption: 0.18px;
+  --text-body: 14px;
+  --leading-body: 1.4;
+  --text-heading: 44px;
+  --leading-heading: 1.13;
+  --tracking-heading: -1.85px;
+
+  /* Spacing */
+  --spacing-4: 4px;
+  --spacing-6: 6px;
+  --spacing-8: 8px;
+  --spacing-10: 10px;
+  --spacing-16: 16px;
+  --spacing-20: 20px;
+  --spacing-24: 24px;
+  --spacing-36: 36px;
+  --spacing-40: 40px;
+  --spacing-44: 44px;
+  --spacing-48: 48px;
+  --spacing-56: 56px;
+  --spacing-60: 60px;
+  --spacing-80: 80px;
+
+  /* Border Radius */
+  --radius-md: 4px;
+  --radius-full: 100px;
+}
 ```
-
-**Elevation rule:** in-flow surfaces are flat, separated by hairline borders (`--border`). Shadows exist only on floating elements — menus and popovers carry `shadow-md`/`shadow-lg`, dialogs `shadow-xl` — via a soft, large-blur, low-alpha ramp. Never add shadows to in-flow panels, cards at rest, or table chrome.
-
----
-
-## 6. Focus States
-
-- Never remove focus outlines without a visible replacement.
-- All interactive controls use `focus-visible:ring-3 focus-visible:ring-ring/50` (the shadcn control convention) or equivalent.
-- Focus ring color: `--ring` = the blue accent — matches the selection tint so keyboard focus reads as native.
-- Icon buttons, inline edit inputs, filter controls, and custom menu rows must maintain visible keyboard focus.
-
----
-
-## 7. Env Safety System
-
-The environment badge in the title bar reflects the active connection's environment:
-
-| Environment | Color | Light / Dark | Token |
-|-------------|-------|--------------|-------|
-| Production | Red | `#D70015` / `#FF6961` | `--env-prod` |
-| Staging | Amber | `#A05E00` / `#FF9F0A` | `--env-staging` |
-| Local | Green | `#1E7A34` / `#30DB5B` | `--env-local` |
-
-All three clear WCAG AA as text on every surface (§2), and are never colour-alone — each is paired with a PROD / STG / LCL badge.
-
-The `--env-prod` / `--env-staging` / `--env-local` tokens drive the env badge and CTA buttons when a prod/staging connection is active. There is no `--env-color` runtime variable any more — it existed only to colour the removed top border.
-
----
-
-## 8. Shared Component Primitives
-
-The shared layer lives in `src/components/ui/` (shadcn-based, Radix-backed). Reach for these before hand-rolling:
-
-**Custom primitives**
-
-- `EmptyState` (`empty-state.tsx`) — icon + title + description + optional action + optional keyboard shortcut hint. The only sanctioned empty-state treatment; do not hand-roll centered muted-text placeholders.
-- `Field` / `FieldContent` / `FieldTitle` / `FieldDescription` (`field.tsx`) — settings and form rows: label + description + control. Used throughout the settings page.
-- `Kbd` / `KbdGroup` (`kbd.tsx`) — keyboard shortcut chips (shortcuts help, empty-state hints).
-- `Skeleton` (`skeleton.tsx`) — loading placeholders that preserve layout; prefer over centered spinners for full-view loads.
-
-**Standard shadcn set**: `Button`, `Badge`, `Dialog`, `AlertDialog`, `Select`, `Switch`, `ToggleGroup`, `Tabs`, `Table`, `Tooltip`, `ContextMenu`, `DropdownMenu`, `Card`, `Input`, `Textarea`, `Popover`, `Command`, `Sidebar`, and the rest of `src/components/ui/`. All carry the focus-ring and state conventions of §6; use their variants rather than overriding styles inline.
-
-Status badges for env/diff states are currently local one-offs (e.g. `StatusBadge` inside `schema-diff-view.tsx`); promote to a shared primitive if a third usage appears.
-
----
-
-## 9. Theming Model
-
-The app ships exactly two themes: **light** (`:root`) and **dark** (`.dark` on the root element), both expressed **entirely** in the standard shadcn token vocabulary (`--background`, `--foreground`, `--card`, `--popover`, `--primary`, `--secondary`, `--muted`, `--accent`, `--destructive`, `--border`, `--input`, `--ring`, `--chart-1..5`, `--sidebar-*`) plus exactly two sanctioned extensions: the `--success`/`--warning` semantic pair and the env-safety tokens (`--env-prod/staging/local/color`, §7). There is no other custom token layer; component styling composes standard Tailwind utilities over these tokens.
-
-There are no named theme variants. SQL editor syntax colors come from the selected CodeMirror theme (Editor settings), not from app tokens. Native window vibrancy is applied by the Rust shell (macOS `NSVisualEffectMaterial::Sidebar`, Windows mica) and signaled to CSS via `data-vibrancy` on the root element; every translucent surface has an opaque compositing fallback.
